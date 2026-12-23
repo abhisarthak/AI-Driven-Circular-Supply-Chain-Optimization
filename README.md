@@ -1,5 +1,62 @@
 # AI-Driven Circular Supply Chain Decision Intelligence
 
+
+## Independently Audited Results
+
+The project includes standalone reproduction scripts,
+verified analytical outputs and automated regression tests.
+
+| Metric | Verified result |
+|---|---:|
+| Historical orders | 96,470 |
+| Processed order items | 110,189 |
+| Simulated returns | 5,567 |
+| Binary decision variables | 27,835 |
+| Explicit optimization constraints | 33,407 |
+| Optimal disposal scenarios | 5/5 |
+| Capacity expansion experiments | 8 |
+| Balanced modeled recovery value | R$391,321.05 |
+| Improvement over feasible economic greedy | 0.4806% |
+| Additional items diverted under zero disposal | 921 |
+| Zero-disposal economic sacrifice | 1.8593% |
+| Maximum tested capacity expansion benefit | R$3,814.93 |
+| Automated regression tests | 14/14 passed |
+| Dashboard execution checks | 6/6 passed |
+
+### Methodological Corrections and Limitations
+
+- The original heuristic was infeasible and is excluded
+  from the corrected economic comparison.
+- Historical random-split XGBoost ROC AUC: 0.733850.
+- Chronological Random Forest ROC AUC: 0.516534.
+- The predictive component is not recommended for
+  operational deployment.
+- Returns and recovery economics are simulated or assumed.
+- Non-disposal rate is a circularity proxy.
+- Modeled economic benefits are not realized savings.
+
+### Documentation
+
+- [Independent Validation Report](docs/VALIDATION_REPORT.md)
+- [Reproduction Guide](docs/REPRODUCTION_GUIDE.md)
+
+### Quick Start
+
+Install dependencies:
+
+    python -m pip install -r requirements.txt
+
+Run automated tests:
+
+    python -m pytest tests/test_project.py -v
+
+Launch the dashboard:
+
+    python -m streamlit run data/dashboard/app.py
+
+---
+
+
 ## 1. Project Overview
 
 This project develops an integrated, data-driven decision-support framework for supply chain management by combining machine learning, circular recovery optimization, and interactive visualization.

@@ -1,0 +1,6 @@
+Pathway,Capacity,Assigned,Slack,ShadowPrice
+resell,1500,1500,0,15.3927
+repair,2000,2000,0,2.9997
+refurbishment,1500,1378,122,-0.0
+recycling,2500,133,2367,-0.0
+disposal,556,556,0,5.26
