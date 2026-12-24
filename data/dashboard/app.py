@@ -1,8 +1,19 @@
 from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parents[2]
+
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
 
 import pandas as pd
 import plotly.express as px
 import streamlit as st
+
+from src.business_dashboard import (
+    render_business_workspace,
+)
 
 DATA = Path(__file__).resolve().parent
 
@@ -48,6 +59,7 @@ st.sidebar.title("Supply Chain Intelligence")
 page = st.sidebar.radio(
     "Navigation",
     [
+        "Live Recovery Workspace",
         "Executive Overview",
         "Delivery Analytics",
         "ML Evaluation",
@@ -74,7 +86,11 @@ st.title(page)
 # 1. EXECUTIVE OVERVIEW
 # =====================================================
 
-if page == "Executive Overview":
+if page == "Live Recovery Workspace":
+
+    render_business_workspace()
+
+elif page == "Executive Overview":
 
     st.subheader(
         "AI-Driven Circular Supply Chain Optimization"
