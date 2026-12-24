@@ -11,6 +11,9 @@ import streamlit as st
 
 from src.business_engine import run_business_scenario
 
+from src.business_reporting import build_business_reports
+
+
 from src.recovery_input import (
     load_returns_csv,
     sample_csv_bytes,
@@ -721,4 +724,50 @@ def render_business_results(result, currency):
         "These are recommended allocations under the "
         "configured assumptions, not executed transactions "
         "or realized financial savings."
+    )
+
+
+    st.header("6. Download business decisions")
+
+    st.write(
+        "Export the complete recovery plan for "
+        "management review and operational execution."
+    )
+
+    reports = build_business_reports(
+        result,
+        currency,
+    )
+
+    st.download_button(
+        "Download complete business report",
+        data=reports["business_decision_report.zip"],
+        file_name="business_decision_report.zip",
+        mime="application/zip",
+        type="primary",
+        key="business_report_zip",
+    )
+
+    with st.expander("Download individual reports"):
+
+        for filename, content in reports.items():
+
+            if filename.endswith(".zip"):
+                continue
+
+            st.download_button(
+                filename,
+                data=content,
+                file_name=filename,
+                mime=(
+                    "application/json"
+                    if filename.endswith(".json")
+                    else "text/csv"
+                ),
+                key=f"business_export_{filename}",
+            )
+
+    st.caption(
+        "Reports contain the full validated recovery plan, "
+        "regardless of the current pathway filter."
     )
