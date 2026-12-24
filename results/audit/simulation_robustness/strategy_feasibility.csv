@@ -1,0 +1,4 @@
+strategy,status,scenarios
+economic_greedy,Feasible,30
+mathematical_optimization,Optimal,30
+rule_based,Feasible,30
