@@ -1,0 +1,6 @@
+pathway,assigned_items,capacity,remaining_capacity,utilization_pct,net_value
+resell,1500,1500,0,100.0,214932.43
+repair,2000,2000,0,100.0,158135.8062
+refurbishment,1378,1500,122,91.86666666666666,19623.799
+recycling,133,2500,2367,5.32,-356.73160000000007
+disposal,556,556,0,100.0,-1014.2565
