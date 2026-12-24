@@ -1,0 +1,3 @@
+scenario,status,items,objective,disposal_cap_items,disposed_items,non_disposal_pct,solver_seconds,total_seconds,decision_variables,constraints,validation_passed
+Default economics,Optimal,5567,391321.04709999997,556,556,90.01257409735945,1.0063982909996412,1.0991311249963474,20016,5572,True
+Higher repair cost,Optimal,5567,375975.8029,556,556,90.01257409735945,0.9890014169941423,1.0878140829954646,20016,5572,True

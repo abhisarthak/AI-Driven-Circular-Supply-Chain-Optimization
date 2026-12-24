@@ -1,0 +1,6 @@
+pathway,items_verified,maximum_value_error,eligibility_mismatches,passed
+resell,5567,2.2737367544323206e-13,0,True
+repair,5567,2.2737367544323206e-13,0,True
+refurbishment,5567,9.094947017729282e-13,0,True
+recycling,5567,1.1368683772161603e-13,0,True
+disposal,5567,1.4210854715202004e-14,0,True
