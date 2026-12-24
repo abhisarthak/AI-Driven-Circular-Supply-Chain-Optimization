@@ -2,6 +2,8 @@
 
 from dataclasses import asdict
 
+from src.recovery_baselines import compare_strategies
+
 import numpy as np
 
 from src.recovery_input import load_returns_csv
@@ -141,5 +143,12 @@ def run_business_scenario(
             for path, config in economics.items()
         },
     }
+
+    result["benchmarks"] = compare_strategies(
+        prepared,
+        capacities,
+        disposal_fraction,
+        result,
+    )
 
     return result
