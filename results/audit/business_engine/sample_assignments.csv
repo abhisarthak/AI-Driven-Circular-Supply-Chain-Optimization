@@ -1,0 +1,9 @@
+order_id,order_item_id,price,freight_value,recovery_condition,optimal_path,recovery_revenue,processing_cost,reverse_freight_cost,optimized_net_value
+ORD001,1,250.0,25.0,excellent,resell,175.0,0.0,20.0,155.0
+ORD002,1,400.0,40.0,good,repair,260.0,48.0,32.0,180.0
+ORD003,1,150.0,15.0,repairable,repair,97.5,18.0,12.0,67.5
+ORD004,1,80.0,10.0,low,recycling,8.0,2.4,8.0,-2.4000000000000004
+ORD005,1,600.0,50.0,good,resell,420.0,0.0,40.0,380.0
+ORD006,1,120.0,20.0,repairable,refurbishment,84.0,24.0,16.0,44.0
+ORD007,1,350.0,30.0,excellent,resell,244.99999999999997,0.0,24.0,220.99999999999997
+ORD008,1,90.0,12.0,low,recycling,9.0,2.6999999999999997,9.600000000000001,-3.3000000000000007

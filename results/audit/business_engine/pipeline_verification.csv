@@ -1,0 +1,3 @@
+scenario,status,items,objective,disposal_cap_items,disposed_items,non_disposal_pct,solver_seconds,total_seconds,decision_variables,constraints,validation_passed,gross_recovery_revenue,processing_cost,reverse_freight_cost,net_recovery_value
+External sample,Optimal,8,1041.8,2,0,100.0,0.0613865419945796,0.06517383299797075,26,13,True,1298.5,95.10000000000001,161.6,1041.8
+Historical simulated returns,Optimal,5567,391321.04709999997,556,556,90.01257409735945,1.0386293339979602,1.1333977920003235,20016,5572,True,540117.8859999999,60854.230899999995,87942.60800000001,391321.04709999997

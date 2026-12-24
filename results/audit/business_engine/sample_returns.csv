@@ -1,0 +1,9 @@
+order_id,order_item_id,price,freight_value,recovery_condition
+ORD001,1,250,25,excellent
+ORD002,1,400,40,good
+ORD003,1,150,15,repairable
+ORD004,1,80,10,low
+ORD005,1,600,50,good
+ORD006,1,120,20,repairable
+ORD007,1,350,30,excellent
+ORD008,1,90,12,low
