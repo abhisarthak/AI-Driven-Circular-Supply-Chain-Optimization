@@ -1,703 +1,674 @@
-# AI-Driven Circular Supply Chain Decision Intelligence
+# Circular Supply Chain Intelligence
 
+**Machine learning, stochastic inventory modeling and constrained recovery optimization for e-commerce supply chains**
 
-## Independently Audited Results
+Operations Research · Machine Learning · Reverse Logistics · Mathematical Optimization · Decision Intelligence
 
-The project includes standalone reproduction scripts,
-verified analytical outputs and automated regression tests.
+**Release:** v1.0.0 | Interactive business decision-support prototype
 
-| Metric | Verified result |
+A circular supply chain must balance product recovery value, processing costs, resource capacity and disposal requirements. Identifying orders at risk of late delivery is a separate but complementary challenge.
+
+This project develops an integrated analytical research framework and a manager-operated recovery application using historical Brazilian Olist e-commerce data, stochastic modeling, predictive analytics and Mixed-Integer Linear Programming (MILP).
+
+The working application enables a user to upload a recovery batch, configure the economics and operational constraints, solve a feasible recovery allocation, compare alternative strategies and export item-level decisions without writing code.
+
+[Launch Live Application](https://circular-supply-chain-intelligence.streamlit.app/) · [Portfolio Case Study](https://abhishek-portfolio-sepia.vercel.app/projects/circular-supply-chain) · [Release v1.0.0](https://github.com/abhisarthak/AI-Driven-Circular-Supply-Chain-Optimization/releases/tag/v1.0.0) · [Validation Report](docs/VALIDATION_REPORT.md)
+
+![Circular Supply Chain Intelligence — application overview](docs/images/dashboard-overview.png)
+
+## Results at a Glance
+
+| Indicator | Verified result |
 |---|---:|
-| Historical orders | 96,470 |
-| Processed order items | 110,189 |
-| Simulated returns | 5,567 |
-| Binary decision variables | 27,835 |
-| Explicit optimization constraints | 33,407 |
-| Optimal disposal scenarios | 5/5 |
-| Capacity expansion experiments | 8 |
-| Balanced modeled recovery value | R$391,321.05 |
-| Improvement over feasible economic greedy | 0.4806% |
-| Additional items diverted under zero disposal | 921 |
-| Zero-disposal economic sacrifice | 1.8593% |
-| Maximum tested capacity expansion benefit | R$3,814.93 |
-| Automated regression tests | 14/14 passed |
-| Dashboard execution checks | 6/6 passed |
+| Historical delivered orders | 96,470 |
+| Historical order-item records | 110,189 |
+| Historical simulated recovery candidates | 5,567 |
+| Recovery pathways | 5 |
+| Modeled net recovery value, balanced scenario | R$391,321.05 |
+| Non-disposal rate, balanced scenario | 90.01% |
+| Incremental modeled value over feasible economic greedy | R$1,871.69 (0.4806%) |
+| Additional items assigned to non-disposal under zero disposal | 921 versus profit-focused scenario |
+| Stochastic return scenarios solved optimally | 30/30 |
+| Automated tests passed in release verification | 118/118 |
+| Stable public release | v1.0.0 |
 
-### Methodological Corrections and Limitations
+> **Interpretation:** Historical orders, simulated returned items and user-uploaded recovery batches are distinct populations. Financial outcomes are modeled scenario values, not realized commercial savings. Non-disposal is an allocation-based circularity proxy, not measured environmental impact.
 
-- The original heuristic was infeasible and is excluded
-  from the corrected economic comparison.
-- Historical random-split XGBoost ROC AUC: 0.733850.
-- Chronological Random Forest ROC AUC: 0.516534.
-- The predictive component is not recommended for
-  operational deployment.
-- Returns and recovery economics are simulated or assumed.
-- Non-disposal rate is a circularity proxy.
-- Modeled economic benefits are not realized savings.
+## Contents
 
-### Documentation
+- [Business Problem and Solution](#1-business-problem-and-solution)
+- [End-to-End Workflow and System Architecture](#2-end-to-end-workflow-and-system-architecture)
+- [Dataset and Data Engineering](#3-dataset-and-data-engineering)
+- [Exploratory Data Analysis](#4-exploratory-data-analysis)
+- [Feature Engineering and Evaluation Design](#5-feature-engineering-and-evaluation-design)
+- [Machine Learning and Delivery-Risk Modeling](#6-machine-learning-and-delivery-risk-modeling)
+- [Threshold-Based Intervention and Decision Intelligence](#7-threshold-based-intervention-and-decision-intelligence)
+- [Stochastic Inventory Optimization](#8-stochastic-inventory-optimization)
+- [Returns Simulation and Recovery Conditions](#9-returns-simulation-and-recovery-conditions)
+- [Reverse Logistics and Recovery Economics](#10-reverse-logistics-and-recovery-economics)
+- [MILP Mathematical Formulation](#11-milp-mathematical-formulation)
+- [Recovery Strategy and Disposal Policy Benchmarking](#12-recovery-strategy-and-disposal-policy-benchmarking)
+- [Capacity Sensitivity and Stochastic Robustness](#13-capacity-sensitivity-and-stochastic-robustness)
+- [Interactive Business Decision-Support Application](#14-interactive-business-decision-support-application)
+- [Scientific Verification and Engineering Quality](#15-scientific-verification-and-engineering-quality)
+- [Repository Structure and Technology Stack](#16-repository-structure-and-technology-stack)
+- [Installation and Reproduction](#17-installation-and-reproduction)
+- [Limitations and Deployment Considerations](#18-limitations-and-deployment-considerations)
+- [Documentation and Release Evidence](#19-documentation-and-release-evidence)
 
-- [Independent Validation Report](docs/VALIDATION_REPORT.md)
-- [Reproduction Guide](docs/REPRODUCTION_GUIDE.md)
+## 1. Business Problem and Solution
 
-### Quick Start
+E-commerce supply chains face challenges in forward logistics, inventory planning and reverse logistics.
 
-Install dependencies:
+### Forward logistics
 
-    python -m pip install -r requirements.txt
+Late deliveries can undermine customer service and operational reliability. Monitoring every order with the same intensity is inefficient when intervention resources are limited. Predictive analytics can investigate whether available order information supports prioritization.
 
-Run automated tests:
+### Inventory planning
 
-    python -m pytest tests/test_project.py -v
+Demand is uncertain. Ordering too little may result in shortages and missed sales, while ordering too much can lead to surplus inventory and associated costs. Circular recovery changes the economic assumptions that influence inventory decisions.
 
-Launch the dashboard:
+### Reverse logistics
 
-    python -m streamlit run data/dashboard/app.py
+Returned products can have different recovery conditions and economics. A business must decide whether each item should be resold, repaired, refurbished, recycled or disposed of while respecting operational capacity.
 
----
+The most profitable individual option need not produce the best feasible allocation for the entire batch.
 
+### Decision-support framework
 
-## 1. Project Overview
+| Analytical component | Business question | Method |
+|---|---|---|
+| Data engineering | What trustworthy information is available? | Relational data integration and reconciliation |
+| Predictive analytics | Which orders are associated with higher delay risk? | Classification and chronological evaluation |
+| Inventory modeling | What order quantity maximizes modeled expected profit? | Stochastic inventory / newsvendor analysis |
+| Returns simulation | How do recovery decisions behave across different modeled batches? | Reproducible random sampling |
+| Prescriptive analytics | Which recovery pathway should each item follow? | Binary MILP optimization |
+| Business analytics | How do policy, capacity and economics change the recommendation? | Feasible comparisons and scenario analysis |
 
-This project develops an integrated, data-driven decision-support framework for supply chain management by combining machine learning, circular recovery optimization, and interactive visualization.
+The central contribution is a transparent transition from historical data and modeled assumptions to implementable recovery-allocation decisions.
 
-Using the Brazilian Olist e-commerce dataset, the project investigates two interconnected supply chain challenges: **forward logistics reliability** and **reverse logistics recovery decisions**.
+## 2. End-to-End Workflow and System Architecture
 
-The first component focuses on predicting late deliveries. Multiple machine learning classification models are developed and evaluated to identify orders at risk of delayed delivery. Since late deliveries represent a relatively small proportion of the dataset, model evaluation considers precision, recall, F1-score, ROC-AUC, and PR-AUC rather than relying solely on accuracy. XGBoost probability-threshold tuning is further explored to balance the number of orders flagged for intervention against the proportion of late deliveries identified.
+The architecture has three complementary research branches and a working recovery decision engine.
 
-The second component focuses on circular supply chain decision-making. An optimization model evaluates five potential recovery pathways: resale, repair, refurbishment, recycling, and disposal. Different disposal-cap scenarios are compared to understand the trade-offs between modeled economic value and circular recovery performance.
+```mermaid
+flowchart TD
+    A["Nine Olist relational datasets"] --> B["Data cleaning, joins and reconciliation"]
+    B --> C["96,470 delivered orders"]
+    B --> D["110,189 order-item records"]
 
-Finally, an interactive Streamlit dashboard brings together the predictive analytics, recovery optimization results, scenario comparisons, and decision recommendations.
+    C --> E["Order-level EDA and feature engineering"]
+    E --> F["Historical and chronological ML evaluation"]
+    F --> G["Delivery-risk research and intervention analysis"]
 
-The overall objective is to demonstrate how predictive analytics and optimization can work together to transform supply chain data into actionable operational and strategic decisions.
+    X["Assumed demand and inventory economics"] --> H["Stochastic inventory research"]
+    H --> I["Linear and closed-loop inventory policies"]
 
-### Key Components
+    D --> J["Assumption-driven return simulation"]
+    J --> K["5,567 simulated recovery candidates"]
+    L["Uploaded recovery CSV or sample batch"] --> M["Input and condition validation"]
+    K --> M
+    M --> N["Eligibility and recovery economics"]
+    O["Business inputs: capacities, costs, disposal policy"] --> N
+    N --> P["MILP recovery allocation"]
+    N --> Q["Feasible rule-based and economic greedy"]
+    P --> R["Financial and circularity KPIs"]
+    Q --> R
+    P --> S["Scenario and capacity sensitivity"]
+    R --> T["Streamlit business workspace"]
+    S --> T
+    G --> U["Research analytics views"]
+    I --> U
+    U --> T
+    T --> V["Item-level plans and downloadable reports"]
+```
 
-- **Supply Chain Data Analysis:** Exploration and preparation of the Olist e-commerce dataset.
-- **Late Delivery Prediction:** Classification models for identifying orders at risk of delayed delivery.
-- **Model Comparison and Threshold Tuning:** Evaluation of Logistic Regression, Random Forest, and XGBoost, including probability-threshold analysis.
-- **Circular Recovery Optimization:** Evaluation of resale, repair, refurbishment, recycling, and disposal decisions.
-- **Scenario Analysis:** Comparison of economic and circularity trade-offs under different disposal constraints.
-- **Decision Support Dashboard:** Interactive visualization of predictive insights, optimization outcomes, and strategic recommendations.
+The predictive and inventory modules are separate research components. They are not assumed to be direct inputs to the live recovery optimizer. The business recovery workflow can run independently on validated uploaded or simulated item batches.
 
-## 2. Business Problem and Objectives
-
-### 2.1 Business Problem
-
-Modern e-commerce supply chains face challenges across both forward and reverse logistics.
-
-In forward logistics, delayed deliveries can negatively affect customer satisfaction, order fulfilment efficiency, and overall supply chain reliability. However, identifying potentially delayed orders in advance is difficult because delivery performance can depend on several interacting factors, including seller performance, shipping characteristics, geographical distance, and order-related information.
-
-At the same time, reverse logistics introduces another important challenge: determining what should happen to products entering a recovery or end-of-life process.
-
-Simply disposing of products may result in the loss of recoverable economic value and reusable resources. However, selecting recovery alternatives also involves trade-offs between processing costs, potential recovery value, operational capacity, and sustainability objectives.
-
-These challenges motivate an integrated decision-support approach that addresses two complementary questions:
-
-1. **Forward Logistics:** Can machine learning identify orders with a higher probability of late delivery so that limited intervention resources can be prioritized?
-2. **Reverse Logistics:** How should candidate products be allocated across different recovery pathways to balance economic value and circular recovery performance?
-
-### 2.2 Project Objectives
-
-The project aims to address these questions through the following objectives:
-
-**A. Forward Logistics — Late Delivery Prediction**
-
-1. Analyse historical e-commerce order and delivery information to understand late-delivery patterns.
-2. Develop classification models to estimate the probability of late delivery.
-3. Compare Logistic Regression, Random Forest, and XGBoost using appropriate classification metrics.
-4. Address the impact of class imbalance by evaluating precision-recall performance alongside ROC-AUC.
-5. Perform probability-threshold tuning to identify an intervention strategy that captures a meaningful proportion of late deliveries without flagging every order.
-
-**B. Reverse Logistics — Circular Recovery Optimization**
-
-1. Evaluate five recovery alternatives: resale, repair, refurbishment, recycling, and disposal.
-2. Incorporate modeled recovery values and processing costs into an optimization framework.
-3. Compare alternative disposal-cap scenarios to understand their impact on economic objective value and circular recovery performance.
-4. Analyse the trade-offs between maximizing modeled economic value and achieving higher circular recovery.
-
-**C. Integrated Decision Support**
-
-1. Consolidate predictive analytics and optimization outputs into a unified analytical workflow.
-2. Develop an interactive Streamlit dashboard to communicate model performance, delivery risks, recovery allocations, and scenario comparisons.
-3. Translate analytical results into understandable operational and strategic recommendations.
-
-### 2.3 Expected Business Value
-
-The framework is designed to demonstrate how data-driven methods can support better supply chain decisions.
-
-| Business Area | Intended Value |
+| Stage | Main analytical output |
 |---|---|
-| Delivery management | Identify high-risk orders for targeted intervention |
-| Resource allocation | Prioritize intervention efforts rather than treating every order equally |
-| Product recovery | Evaluate alternative recovery pathways |
-| Economic decision-making | Compare modeled recovery value under different constraints |
-| Circularity | Quantify the proportion of candidate items allocated to non-disposal pathways |
-| Management visibility | Present analytical results through an interactive dashboard |
+| Data integration | Reconciled order-level and order-item datasets |
+| EDA and feature engineering | Delivery patterns, class distribution and numerical predictors |
+| Model development | Classification benchmarks and risk scores |
+| Temporal evaluation | Chronological generalization and business-rule comparison |
+| Inventory analysis | Model-specific optimal inventory quantities |
+| Returns simulation | Reproducible candidate batches with modeled conditions |
+| Economic modeling | Eligible pathway-level net recovery coefficients |
+| Optimization | Feasible discrete allocation |
+| Verification | Independent objective, constraint and reproducibility checks |
+| Business decision delivery | Scenario comparison, financial results and item-level exports |
 
-### 2.4 Scope and Assumptions
+## 3. Dataset and Data Engineering
 
-The project is an analytical decision-support exercise based on historical e-commerce data and modeled recovery scenarios.
+The project uses the **Brazilian E-Commerce Public Dataset by Olist**, a relational dataset containing order, product, customer, seller, payment, review and delivery-related information.
 
-The late-delivery component evaluates predictive performance on historical order data. The recovery component uses modeled economic assumptions and candidate-item allocations rather than verified real-world recovery transactions.
+[Dataset source — Kaggle](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce)
 
-Consequently, the reported results should be interpreted as analytical and scenario-based findings, not as measured improvements in an operational supply chain deployment.
+### Relational data preparation
 
-## 3. Dataset Description
+Nine source datasets were consolidated into analytical datasets at two different levels of granularity.
 
-### 3.1 Dataset Overview
-
-The project uses the **Brazilian E-Commerce Public Dataset by Olist**, which contains historical information related to e-commerce transactions and order fulfilment.
-
-The dataset provides information about different stages of the e-commerce supply chain, including orders, customers, sellers, products, payments, reviews, and delivery-related activities.
-
-These records provide an opportunity to analyse order fulfilment patterns and investigate factors associated with late deliveries.
-
-For the forward-logistics prediction component, the data was consolidated into an order-level analytical dataset.
-
-### 3.2 Order-Level Dataset
-
-The prepared analytical dataset contains the following:
-
-| Attribute | Value |
+| Data characteristic | Verified value |
 |---|---:|
-| Unique orders | 96,470 |
-| Prediction task | Binary classification |
-| Target variable | Late delivery |
-| Positive class | Late delivery |
-| Negative class | On-time delivery |
+| Relational datasets | 9 |
+| Total raw records | 1,550,922 |
+| Valid delivered orders | 96,470 |
+| Processed order-item records | 110,189 |
+| Recorded historical payment value | R$15,421,082.85 |
 
-Each observation represents an individual order, and the objective is to determine whether that order experienced a late delivery.
+Order-level observations are used for delivery modeling. Item-level observations are used as the population from which simulated returns are generated. This distinction prevents multiple order items from being incorrectly treated as independent delivery outcomes.
 
-### 3.3 Target Variable
+```mermaid
+flowchart TD
+    A["Orders and fulfillment timestamps"] --> E["Relational integration"]
+    B["Customer and seller information"] --> E
+    C["Products, order items and geographic information"] --> E
+    D["Payments and reviews"] --> E
+    E --> F["Identity and data-quality reconciliation"]
+    F --> G["Order-level analytical dataset"]
+    F --> H["Order-item analytical dataset"]
+    G --> I["Delivery labels and prediction research"]
+    H --> J["Simulated return selection and recovery analysis"]
+```
 
-The prediction target distinguishes between late and non-late deliveries.
+### Data validation
 
-- **Late delivery (1):** The order was delivered after its estimated delivery date.
-- **Not late (0):** The order was not delivered after its estimated delivery date.
+Independent reconciliation verified order identifiers, relational integrity, selected aggregated variables and delivery-outcome labels. The data engineering workflow separates the analytical grains and checks that the resulting data corresponds to the intended populations.
 
-The overall late-delivery distribution in the prepared dataset is:
+A crucial additional consideration is **information availability**. Attributes that exist in the historical dataset after an order has been delivered are not automatically valid predictors of future delivery risk at order approval.
 
-| Delivery Category | Number of Orders | Percentage |
+## 4. Exploratory Data Analysis
+
+EDA establishes how the historical order population behaves before developing predictive models or constructing recovery assumptions.
+
+### Delivery class distribution
+
+The binary classification target is defined by whether the actual delivery date exceeds the estimated delivery date.
+
+| Delivery outcome | Orders | Share |
 |---|---:|---:|
-| Late deliveries | 7,826 | 8.11% |
-| Non-late deliveries | 88,644 | 91.89% |
+| Not late | 88,644 | 91.89% |
+| Late | 7,826 | 8.11% |
 | **Total** | **96,470** | **100%** |
 
-### 3.4 Class Imbalance
+```mermaid
+pie showData
+    title Historical delivered orders
+    "Not late" : 88644
+    "Late" : 7826
+```
 
-The dataset exhibits a significant class imbalance, with late deliveries representing approximately 8.11% of all orders.
+The positive class is relatively infrequent. An always-not-late classifier would achieve approximately 91.89% accuracy on the overall historical population without identifying any late orders.
 
-This creates an important modeling challenge. A classifier could achieve high accuracy simply by predicting that most orders will not be late, while failing to identify a substantial proportion of genuinely delayed orders.
+Accuracy therefore cannot be the principal criterion for judging the usefulness of a delivery-risk model.
 
-Therefore, model evaluation considers metrics such as precision, recall, F1-score, ROC-AUC, and PR-AUC. Particular attention is given to recall and precision-recall performance because the business objective is to identify potentially delayed orders for targeted intervention.
+### Exploratory questions
 
-### 3.5 Dataset Scope and Limitations
+The historical analytical workflow examined order and delivery patterns, class representation, differences in feature scales and the relationship between order characteristics and delivery outcomes.
 
-The dataset represents historical e-commerce transactions and delivery outcomes. It supports retrospective analysis of delivery patterns and the development of late-delivery prediction models.
+Relevant analytical dimensions include:
 
-The predictive results should not automatically be interpreted as proof that every flagged order could have been prevented from becoming late. The model identifies statistical risk based on available historical information; actual prevention depends on whether suitable operational interventions are possible.
+- Order and fulfillment timing.
+- Shipping and freight characteristics.
+- Seller, customer and geographic information.
+- Product and transaction information.
+- Variation in delivery-risk patterns.
 
-The exact source-table joins, final feature list, missing-value treatment, and train-test partitioning are documented in the subsequent methodology sections.
+These are data-analysis dimensions; not every historical attribute is necessarily an admissible prediction feature. Actual feature inclusion is governed by the prediction timestamp and the information-availability checks.
 
-## 4. Data Preparation and Feature Engineering
+The resulting exploratory analysis provides context for both minority-class prediction and the later return/recovery modeling exercises.
 
-### 4.1 Data Integration
+## 5. Feature Engineering and Evaluation Design
 
-The original Olist dataset consists of multiple interconnected tables containing information about orders and different aspects of the e-commerce fulfilment process.
+### Target construction
 
-These datasets were consolidated into an order-level analytical dataset for the late-delivery prediction task.
+For delivered order $i$ with actual delivery time $a_i$ and estimated delivery time $e_i$:
 
-The resulting dataset contains:
+$$
+y_i=\mathbb{1}(a_i>e_i).
+$$
 
-- 96,470 unique orders.
-- Approximately 23–24 analytical columns.
-- One target variable representing late-delivery status.
-- Explanatory variables used to identify patterns associated with delivery delays.
+The positive class is late delivery (1); the negative class is not late (0).
 
-The order-level structure ensures that each observation corresponds to an individual order rather than an individual transaction, product, or customer record.
+The target is constructed from historical outcomes. Actual delivery time and the final late-delivery label must not be used as inputs to a model intended to predict the outcome beforehand.
 
-### 4.2 Data Cleaning and Preparation
+### Leakage-aware modeling
 
-Data preparation is an important step because the original transactional tables may contain missing values, inconsistent data types, duplicate records, and variables that are not directly suitable for machine learning.
+The maintained delivery-risk research evaluates feature engineering with chronological splitting and label-availability controls.
 
-The preparation workflow focuses on producing a consistent analytical dataset in which the target variable and explanatory features can be used for model development.
+Key design principles are:
 
-The exact cleaning operations, missing-value treatment, duplicate handling, and data-type conversions will be documented after verification against the implementation.
+- Respect the prediction timestamp.
+- Separate outcome construction from predictor construction.
+- Fit any learned preprocessing on training data only.
+- Restrict historical aggregate features to information available at the relevant prediction time.
+- Compare models on common evaluation populations.
+- Keep validation-based development distinct from retrospective test analysis.
 
-### 4.3 Target Variable Construction
+```mermaid
+flowchart TD
+    A["Historical delivered-order records"] --> B["Define prediction time and outcome"]
+    B --> C["Feature availability and label-availability checks"]
+    C --> D["Chronological development partitions"]
+    D --> E["Training and feature/model development"]
+    D --> F["Validation period"]
+    E --> G["Candidate models and business-rule baseline"]
+    F --> G
+    G --> H["Retrospective chronological evaluation"]
+    H --> I["Ranking, precision-recall and workload metrics"]
+    I --> J["Assess readiness and limitations"]
+```
 
-The prediction target represents whether an order was delivered later than its estimated delivery date.
+The final reported logistic regression uses 29 engineered features. The model-development report documents the exact feature definitions and experiment populations.
 
-The target is formulated as a binary classification variable:
+Historical random-split experiments and later chronological evaluations represent different testing conditions. Their metrics must not be combined into a single claim of deployment performance.
 
-- `1` — Late delivery.
-- `0` — Non-late delivery.
+## 6. Machine Learning and Delivery-Risk Modeling
 
-This formulation allows classification models to estimate the probability that an order belongs to the late-delivery category.
+### Problem formulation
 
-### 4.4 Feature Engineering
+Given admissible features $\mathbf{x}_i$, the research investigates a model score or probability estimate associated with late delivery:
 
-The prepared order-level dataset contains explanatory variables intended to capture information relevant to delivery performance.
+$$
+p_i=P(y_i=1\mid\mathbf{x}_i).
+$$
 
-These features form the input to the machine learning pipeline. Their exact names, data types, transformations, and business interpretations will be documented in the feature description table after checking the final modeling notebook.
+A higher modeled score can support a ranking of orders for scrutiny, but does not establish that a delay is preventable.
 
-### 4.5 Final Modeling Dataset
+### Model families evaluated
 
-After data preparation, the resulting dataset is used for model training and evaluation.
+| Model | Motivation | Main trade-off |
+|---|---|---|
+| Logistic Regression | Transparent probability-based linear baseline | May miss nonlinear interactions |
+| Random Forest | Captures nonlinear interactions through an ensemble of trees | Can overfit patterns that change across time |
+| XGBoost | Sequential tree boosting for complex tabular relationships | Requires careful tuning and temporal validation |
+| Business-rule baseline | Operationally transparent ranking by shortest remaining delivery time | May be sensitive to changing delivery commitments |
 
-| Dataset characteristic | Value |
-|---|---:|
-| Unique orders | 96,470 |
-| Analytical columns | Approximately 23–24 |
-| Target variable | Late delivery |
-| Problem type | Binary classification |
-| Positive class proportion | 8.11% |
+Logistic Regression models the positive-class probability through a sigmoid function:
 
-The prepared dataset serves as the common input for comparing the classification models discussed in the next section.
+$$
+\hat p_i=\frac{1}{1+\exp[-(\beta_0+\mathbf{x}_i^\top\boldsymbol\beta)]}.
+$$
 
+The final reported delivery-risk model is an **unweighted logistic regression with 29 engineered features**, not the historical random-split XGBoost model.
 
-## 5. Machine Learning Methodology and Model Development
+### Historical random-split exploration
 
-### 5.1 Problem Formulation
+The original benchmark investigated three classifiers on a historical random split.
 
-Late-delivery prediction is formulated as a supervised binary classification problem.
-
-Given the available order-level features, the objective is to estimate the probability that an order will experience a late delivery.
-
-The target variable is defined as:
-
-- `1`: Late delivery
-- `0`: Non-late delivery
-
-The classification models learn relationships between the explanatory variables and historical delivery outcomes to identify orders associated with a higher risk of delay.
-
-### 5.2 Models Evaluated
-
-Three machine learning algorithms were explored:
-
-**1. Logistic Regression**
-
-Logistic Regression is a statistical classification algorithm that estimates the probability of an observation belonging to a particular class.
-
-It provides a useful baseline model and allows the relationship between input features and predicted delivery risk to be examined.
-
-**2. Random Forest Classifier**
-
-Random Forest is an ensemble learning algorithm that combines predictions from multiple decision trees.
-
-It can capture nonlinear relationships and interactions between features, making it useful for modelling complex delivery patterns.
-
-**3. XGBoost Classifier**
-
-XGBoost is a gradient-boosting algorithm that builds an ensemble of decision trees sequentially, with subsequent trees learning from the errors of earlier trees.
-
-It is capable of modelling complex relationships and is particularly useful for structured tabular datasets.
-
-### 5.3 Model Evaluation Metrics
-
-Because late deliveries account for only approximately 8.11% of the dataset, accuracy alone is not sufficient to evaluate model performance.
-
-The following metrics are considered:
-
-- **Accuracy:** Proportion of all predictions that are correct.
-- **Precision:** Proportion of predicted late deliveries that are actually late.
-- **Recall:** Proportion of actual late deliveries correctly identified.
-- **F1-score:** Harmonic mean of precision and recall.
-- **ROC-AUC:** Measures the model's ability to distinguish between the two classes across classification thresholds.
-- **PR-AUC:** Measures the precision-recall trade-off across different thresholds and is particularly informative for imbalanced classification problems.
-
-### 5.4 Model Comparison
-
-The recorded model evaluation results are:
-
-| Model | Accuracy | Precision | Recall | F1-score | ROC-AUC | PR-AUC |
+| Model | Accuracy | Precision | Recall | F1 | ROC-AUC | PR-AUC (recorded) |
 |---|---:|---:|---:|---:|---:|---:|
 | Logistic Regression | 0.6371 | 0.1239 | 0.5719 | 0.2036 | 0.6496 | 0.1428 |
 | Random Forest | 0.7844 | 0.1913 | 0.5137 | 0.2788 | 0.7280 | 0.2203 |
 | XGBoost | 0.9185 | 0.4429 | 0.0198 | 0.0379 | 0.7338 | 0.2244 |
 
-### 5.5 Model Evaluation Insights
+XGBoost obtained the highest observed discrimination in that random-split experiment but its default threshold produced very low recall.
 
-The comparison highlights several important observations:
+These are **historical exploratory results**, not the current operational benchmark. Random splitting can conceal temporal distribution changes.
 
-- Logistic Regression provides a baseline for identifying late deliveries, with relatively high recall but lower precision.
-- Random Forest achieves a better balance between precision and recall than Logistic Regression.
-- XGBoost achieves the highest ROC-AUC and PR-AUC among the three models, indicating stronger overall ranking performance across classification thresholds.
-- However, XGBoost's default classification threshold of 0.50 produces very low recall, identifying only a small proportion of actual late deliveries.
+### Chronological model improvement
 
-This demonstrates an important distinction between a model's ability to rank observations by risk and its performance at a particular classification threshold.
+The initial chronological Random Forest evaluation achieved a retrospective ROC-AUC of approximately 0.5165. Subsequent feature and model development improved the observed retrospective ROC-AUC to 0.6835 using the final logistic regression.
 
-### 5.6 Model Selection Consideration
+The published chronological evaluation records the following populations. Label-availability checks and development experiments may produce narrower intermediate samples.
 
-Based on the recorded ROC-AUC and PR-AUC results, XGBoost emerged as the strongest candidate for further threshold-based analysis.
+| Chronological evaluation population | Orders |
+|---|---:|
+| Training | 64,403 |
+| Validation | 12,611 |
+| Retrospective test | 14,468 |
 
-However, its default threshold of 0.50 was not suitable for the intended intervention strategy because of its extremely low recall.
+The maintained analysis compares the improved model with a simple operational rule under a matched monitoring workload.
 
-Therefore, probability-threshold tuning was performed to investigate how the model could capture more late deliveries while keeping the number of flagged orders within a manageable range.
+| Retrospective metric | Final logistic regression | Shortest-remaining-delivery-time rule |
+|---|---:|---:|
+| ROC-AUC | 0.6835 | 0.7865 |
+| Average precision | 0.1133 | 0.2970 |
+| Monitoring workload | 25% | 25% |
+| Actual late orders identified | 405 | 635 |
+| Late-order recall | 42.41% | 66.49% |
+| Risk concentration lift | 1.70× | 2.66× |
 
-The final intervention strategy is discussed in the next section.
+The rule performed better in this retrospective period. Its relative performance was weaker in earlier development windows. The result highlights why operational baselines and time-aware evaluation are indispensable.
 
-### **Section 6 — Probability Threshold Tuning and Late-Delivery Intervention Strategy**
+The retrospective period had previously been examined during development. Neither approach has prospective operational validation. The current classifier is a research component; it is not presented as a production-ready delivery-risk engine.
 
-This is one of the most important sections of the project because it demonstrates how we translated machine learning predictions into an operational decision.
+### Model evaluation metrics
 
-The central idea is simple: **predicting which orders are risky is not enough; we also need to decide how many orders the business should intervene on.**
+$$
+\mathrm{Precision}=\frac{TP}{TP+FP},\qquad
+\mathrm{Recall}=\frac{TP}{TP+FN}.
+$$
 
-### **6.1 Why Threshold Tuning Was Necessary**
+$$
+F_1=\frac{2\,\mathrm{Precision}\,\mathrm{Recall}}
+{\mathrm{Precision}+\mathrm{Recall}}.
+$$
 
-XGBoost estimates a probability of late delivery for each order.
+ROC-AUC evaluates ranking discrimination across thresholds. Average precision summarizes precision-recall performance and is especially relevant for imbalanced problems. Monitoring workload and recall capture the practical trade-off between the number of orders reviewed and the number of late orders identified.
 
-A conventional binary classifier uses a default probability threshold of 0.50:
+See [ML Development Report](docs/ML_DEVELOPMENT_REPORT.md) and [Independent Validation Report](docs/VALIDATION_REPORT.md).
 
-- Probability ≥ 0.50 → Late delivery (1).
-- Probability below 0.50 → Non-late delivery (0).
+## 7. Threshold-Based Intervention and Decision Intelligence
 
-However, the default threshold produced only 1.98% recall in our recorded evaluation.
+A probability score becomes a monitoring decision only after specifying an operating policy.
 
-This means that the model identified only a very small proportion of actual late deliveries.
+For threshold $\tau$:
 
-Since the objective was to identify more potentially delayed orders for intervention, we explored lower probability thresholds.
+$$
+\hat y_i=\mathbb{1}(p_i\ge\tau).
+$$
 
-### **6.2 Threshold Optimization**
+Lower thresholds may increase late-order recall but also increase alert volume and false positives. Higher thresholds can reduce the monitoring workload at the expense of missed late orders.
 
-Instead of using a fixed threshold of 0.50, multiple thresholds were evaluated to understand the trade-off between precision, recall, and intervention workload.
+### Historical XGBoost threshold experiment
 
-| Threshold | Precision | Recall | F1-score | Flagged orders |
-| --------- | --------- | ------ | -------- | -------------- |
-| 0.05      | 12.43%    | 79.49% | 21.50%   | 10,005         |
-| 0.10      | 18.83%    | 54.12% | 27.94%   | 4,498          |
-| 0.15      | 24.00%    | 40.38% | 30.11%   | 2,633          |
-| 0.20      | 28.49%    | 30.16% | 29.30%   | 1,657          |
-| 0.25      | 31.27%    | 21.92% | 25.77%   | 1,097          |
-| 0.30      | 35.30%    | 15.65% | 21.69%   | 694            |
-| 0.35      | 37.99%    | 11.12% | 17.20%   | 458            |
-| 0.40      | 40.60%    | 6.90%  | 11.80%   | 266            |
-| 0.45      | 42.75%    | 3.77%  | 6.93%    | 138            |
-| 0.50      | 44.29%    | 1.98%  | 3.79%    | 70             |
+The original random-split experiment evaluated the impact of changing the probability threshold.
 
-### **6.3 Selecting the Intervention Threshold**
+| Threshold | Precision | Recall | F1 | Flagged test orders |
+|---|---:|---:|---:|---:|
+| 0.05 | 12.43% | 79.49% | 21.50% | 10,005 |
+| 0.10 | 18.83% | 54.12% | 27.94% | 4,498 |
+| 0.15 | 24.00% | 40.38% | 30.11% | 2,633 |
+| 0.20 | 28.49% | 30.16% | 29.30% | 1,657 |
+| 0.25 | 31.27% | 21.92% | 25.77% | 1,097 |
+| 0.30 | 35.30% | 15.65% | 21.69% | 694 |
+| 0.35 | 37.99% | 11.12% | 17.20% | 458 |
+| 0.40 | 40.60% | 6.90% | 11.80% | 266 |
+| 0.45 | 42.75% | 3.77% | 6.93% | 138 |
+| 0.50 | 44.29% | 1.98% | 3.79% | 70 |
 
-A threshold of **0.10** was selected for the recorded intervention analysis.
+At the examined threshold of 0.10, the model flagged 4,498 of 19,294 historical test orders and identified 847 of 1,565 observed late orders.
 
-At this threshold, the model achieved:
+| Historical monitoring indicator | Result |
+|---|---:|
+| Share of historical test population flagged | 23.31% |
+| Late-order recall | 54.12% |
+| Precision among flagged orders | 18.83% |
+| Relative capture compared with random targeting | Approximately 2.32× |
 
-## **XGBoost — Threshold 0.10**
+For a fixed monitoring share $m$ and observed recall $r$, the concentration lift against uniformly random targeting is
 
-# **54.12%**
+$$
+\mathrm{Lift}=\frac{r}{m}.
+$$
 
-Recall
+The threshold was explored on historical test data. It is not an independently validated production threshold or a guarantee that delays can be prevented.
 
-# **18.83%**
+### Historical risk segmentation
 
-Precision
+The original analysis grouped delivery scores into four risk segments.
 
-# **4,498**
-
-Flagged test-set orders
-
-# **23.31%**
-
-Share of test set flagged
-
-The interpretation is:
-
-- The model flagged 4,498 orders in the held-out test set.
-- These orders represented approximately 23.31% of the test set.
-- The model identified 54.12% of all actual late deliveries in that test set.
-- Of the flagged orders, 18.83% were actually late.
-
-The denominator is important: 4,498 is a test-set count, not 23.31% of the complete 96,470-order dataset.
-
-### **6.4 Comparison with Random Targeting**
-
-To understand whether model-based prioritization adds value, we can compare it with a hypothetical strategy that randomly selects the same proportion of orders for intervention.
-
-The model captures 54.12% of actual late deliveries while flagging 23.31% of the test set.
-
-The corresponding relative capture lift is:
-
-\\[ \text{Capture Lift} = \frac{54.12}{23.31} \approx 2.32 \\]
-
-This means the model captures approximately **2.32 times as many late deliveries as random targeting of the same proportion of orders**, assuming the same test population and intervention budget.
-
-### **6.5 Operational Interpretation**
-
-The threshold represents a business decision rather than merely a technical parameter.
-
-- A lower threshold identifies more potentially late orders but increases the intervention workload and false positives.
-- A higher threshold reduces the number of flagged orders but misses more actual late deliveries.
-- The selected threshold of 0.10 represents one possible balance between delivery-risk capture and intervention capacity.
-
-This approach allows a supply chain team to prioritize potentially problematic orders instead of allocating the same intervention effort to every order.
-
-### **6.6 Important Limitation**
-
-The threshold of 0.10 is a selected analytical operating point, not a universally optimal threshold.
-
-The final choice should depend on intervention costs, the consequences of missed late deliveries, available operational capacity, and the effectiveness of interventions.
-
-The analysis demonstrates potential prioritization value, but it does not establish that flagged orders were successfully prevented from becoming late.
-
-### **Understanding the threshold trade-off**
-
-Precision and recall across thresholds
-
-Recorded XGBoost threshold-tuning results.
-
-PrecisionRecall
-
-0%25%50%75%100%0.050.100.150.200.250.300.350.400.450.50
-
-
-## 7. Delivery Risk Segmentation and Decision Prioritization
-
-### 7.1 Motivation
-
-The late-delivery prediction model generates risk estimates for individual orders. However, presenting thousands of individual probability scores is not always practical for operational decision-making.
-
-To make the predictions more actionable, orders can be grouped into risk categories based on their estimated probability of late delivery.
-
-This creates a more interpretable view of delivery risk and helps identify orders that may require closer monitoring or intervention.
-
-### 7.2 Risk Categories
-
-The project uses four risk segments:
-
-- **Low Risk:** Orders with relatively low predicted delivery risk.
-- **Medium Risk:** Orders with a moderate predicted probability of late delivery.
-- **High Risk:** Orders with elevated predicted delivery risk.
-- **Critical Risk:** Orders with the highest predicted delivery risk.
-
-These categories provide a structured way to interpret model outputs and communicate delivery risk.
-
-### 7.3 Risk Segment Validation
-
-The recorded risk-segmentation analysis produced the following results:
-
-| Risk Category | Actual Late-Delivery Rate | Average Predicted Risk |
+| Risk category | Historical observed late rate | Historical mean predicted risk |
 |---|---:|---:|
 | Low | 4.85% | 4.44% |
 | Medium | 13.20% | 13.93% |
 | High | 26.17% | 27.60% |
 | Critical | 40.60% | 47.50% |
 
-The results show an increasing relationship between the assigned risk category and the observed late-delivery rate.
+These recording-period groups illustrate how risk rankings can be communicated, not the performance of the final chronological logistic regression.
 
-In particular, the Critical category has a substantially higher observed late-delivery rate than the Low category.
+For operational use, a threshold or top-ranked monitoring share should be chosen on a separate validation population using intervention capacity, costs and measured effectiveness. The final retrospective comparison in Section 6 is the more relevant test of the revised modeling approach.
 
-This indicates that the risk segmentation provides an interpretable way to distinguish orders with different levels of delivery risk.
+## 8. Stochastic Inventory Optimization
 
-### 7.4 Operational Interpretation
+The inventory research investigates how uncertain demand and alternative economic assumptions affect inventory decisions in linear and closed-loop supply chain models.
 
-The risk categories can support differentiated monitoring strategies:
+### Modeling motivation
 
-| Risk Category | Possible Operational Response |
-|---|---|
-| Low | Routine order monitoring |
-| Medium | Periodic delivery-status monitoring |
-| High | Proactive seller or logistics coordination |
-| Critical | Priority review and possible intervention |
+A single-period inventory decision must balance the cost of excess inventory against unmet demand. A closed-loop system can change the economic trade-off through recovery-related costs and values.
 
-These responses represent potential applications of the risk scores. They should not be interpreted as interventions that were actually executed or evaluated in the project.
+The modeled demand distribution is
 
-### 7.5 Decision-Support Value
+$$
+D\sim\mathcal N(10000,2500^2).
+$$
 
-Risk segmentation bridges the gap between model predictions and operational decision-making.
+The decision variable is the inventory quantity $Q$.
 
-Instead of treating every order equally, supply chain teams can use risk categories to:
+### Mathematical interpretation
 
-- Identify orders requiring closer monitoring.
-- Prioritize limited intervention resources.
-- Communicate delivery risk more clearly.
-- Compare observed delivery outcomes across predicted risk groups.
+For a general single-period newsvendor problem, let $C_u$ be the effective underage cost and $C_o$ the effective overage cost. Minimizing expected mismatch cost can be written as
 
-The segmentation therefore provides an additional layer of interpretability to the late-delivery prediction framework.
+$$
+\min_Q\ C_u\,\mathbb E[(D-Q)^+]
++C_o\,\mathbb E[(Q-D)^+],
+$$
 
-## 8. Circular Supply Chain and Recovery Optimization
+where $z^+=\max(z,0)$.
 
-### 8.1 Motivation
+For positive effective costs and continuous demand, its critical-fractile condition is
 
-Traditional supply chain management primarily focuses on moving products from suppliers to customers. However, sustainable supply chain management also considers what happens to products after their initial use or when they become candidates for recovery.
+$$
+F_D(Q^*)=\frac{C_u}{C_u+C_o}.
+$$
 
-Circular supply chain management aims to retain product value and reduce unnecessary disposal by considering alternative recovery pathways.
+Under a normal distribution:
 
-Depending on product condition, economic feasibility, and recovery constraints, different products may be suitable for resale, repair, refurbishment, or recycling rather than disposal.
+$$
+Q^*=\mu+\sigma\Phi^{-1}\left(\frac{C_u}{C_u+C_o}\right).
+$$
 
-The objective of this component is to evaluate how candidate products can be allocated across alternative recovery pathways while considering modeled economic returns and disposal constraints.
+This illustrates the classical inventory decision principle. Model-specific profit functions and the precise recovery assumptions are documented in the analytical implementation; the displayed textbook form is an interpretation, not a substitute for the complete closed-loop model.
 
-### 8.2 Recovery Pathways
+### Verified numerical optimization
 
-The optimization framework considers five recovery alternatives:
+The project compares grid search with continuous analytical optimization.
 
-**1. Resale**
-
-Products that meet the assumed resale eligibility conditions can be directed towards resale to recover a substantial portion of their original economic value.
-
-**2. Repair**
-
-Products requiring corrective work can be considered for repair before being returned to a usable condition.
-
-**3. Refurbishment**
-
-Products that are not suitable for direct resale but have potential for restoration can be assigned to refurbishment.
-
-**4. Recycling**
-
-Products that cannot be economically recovered through resale, repair, or refurbishment can be considered for material recovery through recycling.
-
-**5. Disposal**
-
-Products that are not allocated to the other recovery pathways can be assigned to disposal. This represents the non-circular alternative in the modeled recovery framework.
-
-### 8.3 Optimization Objective
-
-The optimization model evaluates the allocation of candidate items across the five recovery pathways.
-
-The primary economic objective is to maximize the modeled net recovery value, considering the assumed recovery values and associated processing costs.
-
-At the same time, disposal constraints are introduced to examine how restricting the proportion of items assigned to disposal affects the economic objective and overall circular recovery performance.
-
-The model therefore explores the relationship between two important dimensions:
-
-- **Economic performance:** Maximizing modeled net recovery value.
-- **Circular recovery performance:** Increasing the proportion of candidate items allocated to non-disposal pathways.
-
-### 8.4 Scenario-Based Decision Analysis
-
-Rather than evaluating only one recovery configuration, the project compares multiple scenarios with different disposal constraints.
-
-This allows decision-makers to understand how stricter circularity requirements influence the allocation of items and the resulting modeled economic value.
-
-The scenarios include:
-
-- Balanced recovery.
-- Profit-focused recovery.
-- Green recovery.
-- Highly circular recovery.
-- Zero-disposal recovery.
-
-The numerical results and scenario-specific trade-offs are presented in the following sections.
-
-### 8.5 Modeling Scope
-
-The recovery optimization is a modeled decision exercise based on candidate items and assumed recovery economics.
-
-The 5,567-item population is described as a candidate recovery population, not as a verified dataset of actual returned products.
-
-Similarly, the recovery values and processing costs represent modeling assumptions rather than independently verified real-world operational costs.
-
-The purpose of this analysis is to demonstrate how optimization can support recovery-allocation decisions under alternative economic and circularity constraints.
-
-## 9. Optimization Model Formulation and Economic Assumptions
-
-### 9.1 Decision-Making Framework
-
-The recovery optimization component evaluates how a population of 5,567 candidate items can be allocated across five recovery pathways:
-
-1. Resale
-2. Repair
-3. Refurbishment
-4. Recycling
-5. Disposal
-
-The objective is to maximize the modeled net recovery value while examining the impact of different disposal constraints.
-
-The framework evaluates the economic contribution of alternative recovery pathways using assumed recovery values and associated processing costs.
-
-### 9.2 Economic Assumptions
-
-The model incorporates the following recorded assumptions:
-
-| Parameter | Modeling Assumption |
-|---|---|
-| Reverse logistics cost | 80% of freight value |
-| Resale recovery value | 70% of product price for products meeting the specified review-score condition |
-| Refurbishment recovery value | 50% of product price for products within the specified review-score range |
-| Recycling recovery value | 15% of product price |
-| Disposal cost | 5% of product price |
-| Repair economics | Formula to be verified from implementation |
-
-These values are scenario assumptions used to construct the recovery model. They should not be interpreted as actual costs or recovery rates reported by Olist.
-
-### 9.3 Economic Objective
-
-The model evaluates the net economic value associated with different recovery allocations.
-
-Conceptually, the objective considers:
-
-- Economic value recovered through resale, repair, refurbishment, and recycling.
-- Reverse logistics and recovery processing costs.
-- Costs associated with disposal.
-
-The model seeks an allocation that maximizes the resulting modeled net recovery value while satisfying the applicable recovery and disposal constraints.
-
-The exact objective-function equation and its coefficients will be documented after verification of the optimization code.
-
-### 9.4 Disposal Constraints
-
-To investigate the relationship between economic performance and circular recovery, the model compares scenarios with different restrictions on disposal.
-
-A tighter disposal constraint requires a larger proportion of candidate items to be allocated to non-disposal recovery pathways.
-
-This makes it possible to examine whether higher circular recovery can be achieved without a substantial reduction in modeled economic value.
-
-### 9.5 Optimization Scenarios
-
-The project evaluates five scenarios:
-
-| Scenario | Decision Focus |
-|---|---|
-| Balanced | Balance modeled economic value and circular recovery |
-| Profit Focused | Prioritize maximum modeled economic value |
-| Green | Apply a stricter disposal constraint |
-| Highly Circular | Further restrict disposal to increase circular recovery |
-| Zero Disposal | Allocate all candidate items to non-disposal pathways |
-
-### 9.6 Modeling Limitations
-
-The optimization results depend on the assumed recovery values, processing costs, candidate-item population, and operational constraints.
-
-The model should therefore be interpreted as a scenario-based decision framework rather than a direct measurement of actual reverse-logistics performance.
-
-The specific optimization library, solver, variable types, repair economics, and mathematical constraints should be established from the implementation before making more detailed technical claims.
-
-## 10. Optimization Results and Scenario Comparison
-
-### 10.1 Scenario Analysis
-
-The optimization model was evaluated under five different scenarios to investigate the trade-off between modeled economic value and circular recovery.
-
-Each scenario represents a different recovery strategy, with varying restrictions on the proportion of candidate items allocated to disposal.
-
-The recorded results are summarized below.
-
-### 10.2 Scenario Comparison
-
-| Scenario | Modeled Objective Value | Disposal Items | Circular Recovery |
+| Inventory model | Grid-search quantity | Analytical optimum quantity | Modeled analytical expected profit |
 |---|---:|---:|---:|
-| Balanced | 391,321.05 | 556 | 90.01% |
-| Profit Focused | 392,359.49 | 921 | 83.46% |
-| Green | 389,319.41 | 278 | 95.01% |
-| Highly Circular | 387,540.57 | 111 | 98.01% |
-| Zero Disposal | 385,064.18 | 0 | 100.00% |
+| Linear supply chain | 9,250 | 9,277.0014 | 1,420,187.51 |
+| Closed-loop supply chain | 7,750 | 7,666.1942 | 1,047,601.98 |
 
-*Objective values are reported in the model's units. The underlying currency and interpretation should be confirmed from the implementation.*
+The analytical first-order condition was independently verified, together with negative second derivatives for the modeled expected-profit functions.
 
-### 10.3 Balanced Scenario
+$$
+\frac{d\mathbb E[\Pi(Q)]}{dQ}\bigg|_{Q=Q^*}\approx0,
+\qquad
+\frac{d^2\mathbb E[\Pi(Q)]}{dQ^2}\bigg|_{Q=Q^*}<0.
+$$
 
-The Balanced scenario aims to achieve a compromise between modeled economic value and circular recovery.
+The results depend on the assumed demand distribution and economic coefficients. Different model assumptions mean their absolute expected-profit values should not automatically be interpreted as a causal comparison of the commercial profitability of linear versus circular systems.
 
-Its recorded results are:
+This is a separate stochastic inventory research module, not a coupled planning stage in the live recovery solver.
 
-- Modeled objective value: 391,321.05
-- Total candidate items: 5,567
-- Disposal items: 556
-- Circular recovery rate: 90.01%
+## 9. Returns Simulation and Recovery Conditions
 
-Recovery allocation:
+Historical commercial returns and their observed recovery conditions are not available in the Olist data used here.
 
-| Recovery Pathway | Items |
+To investigate recovery allocation, the research generates a reproducible simulated return population from the historical order-item data.
+
+```mermaid
+flowchart TD
+    A["110,189 historical order items"] --> B["Assumption-driven return selection"]
+    R["Fixed random seed 42"] --> B
+    B --> C["5,567 modeled returned items"]
+    C --> D["Simulated recovery conditions"]
+    D --> E["Pathway eligibility"]
+    E --> F["Economic coefficient construction"]
+    F --> G["MILP and heuristic evaluation"]
+    S["Seeds 0–29 for robustness"] --> B
+```
+
+| Simulation characteristic | Historical benchmark |
+|---|---:|
+| Source population | 110,189 order-item records |
+| Simulated return candidates | 5,567 |
+| Reference simulation seed | 42 |
+| Robustness seeds | 0–29 |
+
+The modeled recovery condition controls which recovery pathways are eligible. Simulated return incidence and item condition are assumptions, not observed return outcomes or proof of an actual customer return rate.
+
+Using a fixed seed enables reproduction. Changing the seed evaluates sensitivity to the sampled return population under the same modeling assumptions.
+
+The public application also supports an eight-item example and validated external CSV batches; these are not the same as the historical 5,567-item simulation.
+
+## 10. Reverse Logistics and Recovery Economics
+
+### Recovery alternatives
+
+| Pathway | Operational interpretation | Key modeling consideration |
+|---|---|---|
+| Resale | Return an eligible product to the sales channel | Condition eligibility, recovery value and capacity |
+| Repair | Correct defects to regain usable value | Repair economics and processing capacity |
+| Refurbishment | Restore a product to a marketable condition | Processing cost and refurbishment capacity |
+| Recycling | Recover material value | Recycling economics and eligibility |
+| Disposal | Remove the item from the recovery system | Disposal cost and maximum allowable disposal |
+
+Not every item is eligible for every pathway. The recovery-condition inputs determine the eligible assignments used by the decision engine.
+
+### Item-level net recovery coefficients
+
+For candidate item $i$ and eligible pathway $j$, define:
+
+- $r_{ij}$: modeled gross recovery revenue.
+- $c_{ij}$: modeled processing or disposal cost.
+- $f_{ij}$: modeled reverse freight cost.
+- $v_{ij}$: modeled net recovery value.
+
+$$
+v_{ij}=r_{ij}-c_{ij}-f_{ij}.
+$$
+
+The maintained business interface supports configurable pathway economics. The historical research uses assumed product-price-based recovery values and freight-related costs.
+
+Examples of historical assumptions include reverse freight modeled as 80% of freight value, resale recovery value of 70% of price for eligible products, and recycling recovery value of 15% of price. The full scenario configuration and maintained implementation govern the actual coefficients, including repair, refurbishment and disposal. These inputs are not observed commercial returns or cost records.
+
+### Balanced scenario economic reconciliation
+
+| Financial component | Modeled amount |
+|---|---:|
+| Gross recovery revenue | R$540,117.89 |
+| Processing costs | R$60,854.23 |
+| Reverse freight costs | R$87,942.61 |
+| **Net recovery value** | **R$391,321.05** |
+
+The aggregate net value reconciles the modeled recovery revenue against the modeled processing and reverse freight costs.
+
+It is not an additional saving of R$391,321.05 versus an existing business process. Incremental value requires a separate, feasible comparator.
+
+## 11. MILP Mathematical Formulation
+
+The recovery allocation problem optimizes discrete decisions under eligibility, processing capacity and disposal restrictions.
+
+### Sets and parameters
+
+| Notation | Meaning |
+|---|---|
+| $I$ | Set of return/recovery candidates |
+| $J$ | Five recovery pathways |
+| $A_i\subseteq J$ | Pathways eligible for item $i$ |
+| $C_j$ | Maximum capacity of pathway $j$ |
+| $N$ | Number of items in the candidate set |
+| $\alpha$ | Maximum allowed disposal fraction |
+| $v_{ij}$ | Modeled net value of assigning item $i$ to pathway $j$ |
+
+### Decision variables
+
+$$
+x_{ij}=\begin{cases}
+1, & \text{if item }i\text{ is assigned to pathway }j,\\
+0, & \text{otherwise}.
+\end{cases}
+$$
+
+The maintained implementation constructs variables only for eligible item-pathway pairs.
+
+### Objective function
+
+$$
+\max_{x}\ Z=\sum_{i\in I}\sum_{j\in A_i}v_{ij}x_{ij}.
+$$
+
+Using the economic components explicitly:
+
+$$
+\max_x\ \sum_{i\in I}\sum_{j\in A_i}
+(r_{ij}-c_{ij}-f_{ij})x_{ij}.
+$$
+
+### Constraints
+
+**Unique assignment:** every item must be assigned to exactly one eligible pathway.
+
+$$
+\sum_{j\in A_i}x_{ij}=1,\qquad \forall i\in I.
+$$
+
+**Eligibility:** ineligible pairs are excluded from the model (equivalently, fixed to zero in a dense formulation).
+
+$$
+x_{ij}=0,\qquad j\notin A_i.
+$$
+
+**Processing capacity:** pathway assignments cannot exceed the configured capacity.
+
+$$
+\sum_{i:\,j\in A_i}x_{ij}\le C_j,\qquad \forall j\in J
+$$
+
+for the applicable capacity-constrained pathways.
+
+**Disposal policy:** limit the number of items assigned to disposal.
+
+$$
+\sum_{i:\,d\in A_i}x_{id}\le\lfloor\alpha N\rfloor,
+$$
+
+where $d$ denotes disposal.
+
+**Variable domain:**
+
+$$
+x_{ij}\in\{0,1\},\qquad i\in I,\ j\in A_i.
+$$
+
+### Solver and formulation design
+
+The maintained decision engine uses PuLP and the CBC solver.
+
+| Formulation | Binary variables | Explicit constraints |
+|---|---:|---:|
+| Original dense historical formulation | 27,835 | 33,407 |
+| Maintained eligible-variable historical formulation | 20,016 | 5,572 |
+
+The original formulation used up to 5,567 × 5 item-pathway variables. The maintained formulation excludes ineligible assignments rather than creating variables for them and constraining those variables separately.
+
+Removing variables fixed to zero preserves the intended set of eligible allocations while reducing the number of variables and explicit constraints.
+
+The historical LP relaxation and integer optimum agreed within the audit's numerical tolerance. This is an observed result for the tested instance, not a claim that every future recovery model will have zero integrality gap.
+
+### Optimization workflow
+
+```mermaid
+flowchart TD
+    A["Validated recovery batch"] --> B["Construct eligible item-pathway pairs"]
+    C["Economic parameters"] --> D["Calculate net value coefficients"]
+    B --> D
+    D --> E["Binary assignment variables"]
+    F["Pathway capacities and disposal policy"] --> G["Linear constraints"]
+    E --> H["PuLP / CBC optimization model"]
+    G --> H
+    H --> I{"Solver result"}
+    I -->|"Optimal"| J["Check assignment, eligibility, capacity and objective"]
+    I -->|"Not feasible or not optimal"| K["Report solver status and review assumptions"]
+    J --> L["Recovery allocation and financial KPIs"]
+    L --> M["Compare feasible alternatives and export"]
+```
+
+## 12. Recovery Strategy and Disposal Policy Benchmarking
+
+### Default balanced allocation
+
+The historical balanced model imposes a maximum disposal fraction of 10%.
+
+With $N=5567$, its maximum disposal count is
+
+$$
+\lfloor0.10\times5567\rfloor=556.
+$$
+
+| Recovery pathway | Selected items |
 |---|---:|
 | Resale | 1,500 |
 | Repair | 2,000 |
@@ -706,649 +677,382 @@ Recovery allocation:
 | Disposal | 556 |
 | **Total** | **5,567** |
 
-This scenario demonstrates how the model allocates candidate items across multiple recovery pathways while retaining a relatively high modeled economic objective value.
+```mermaid
+pie showData
+    title Balanced historical recovery allocation
+    "Resale" : 1500
+    "Repair" : 2000
+    "Refurbishment" : 1378
+    "Recycling" : 133
+    "Disposal" : 556
+```
 
-### 10.4 Profit-Focused Scenario
+Non-disposal is calculated as
 
-The Profit Focused scenario prioritizes maximizing the modeled economic objective value.
+$$
+\mathrm{NonDisposalRate}=1-\frac{N_{\mathrm{disposal}}}{N}.
+$$
 
-Its recorded results are:
+The balanced solution assigns 5,011 of 5,567 items to non-disposal pathways, equivalent to 90.01%.
 
-- Modeled objective value: 392,359.49
-- Disposal items: 921
-- Circular recovery rate: 83.46%
+### Feasible strategy comparison
 
-Recovery allocation:
+The maintained comparison evaluates three feasible approaches under the same maximum disposal policy and operational constraints.
 
-| Recovery Pathway | Items |
+| Strategy | Modeled net recovery value | Non-disposal rate |
+|---|---:|---:|
+| Feasible rule-based | R$384,990.61 | 100.00% |
+| Feasible economic greedy | R$389,449.36 | 90.01% |
+| MILP optimization | R$391,321.05 | 90.01% |
+
+The rule-based approach follows an operationally interpretable assignment policy; the economic greedy approach prioritizes modeled value subject to feasibility. The MILP evaluates the assignment portfolio jointly.
+
+Incremental modeled value over the feasible economic greedy strategy is
+
+$$
+391321.05-389449.36=1871.69.
+$$
+
+$$
+\frac{1871.69}{389449.36}\times100\approx0.4806\%.
+$$
+
+This comparison is like-for-like in the modeled operating constraints. The greedy and MILP strategies also have the same realized non-disposal rate in this instance.
+
+The rule-based approach has a different realized allocation despite sharing the same maximum disposal constraint. The original infeasible heuristic is excluded from the corrected economic comparison.
+
+### Disposal-policy scenarios
+
+The independent historical audit reproduced five optimal recovery-policy scenarios.
+
+| Scenario | Maximum disposal policy | Modeled net value (R$) | Disposed items | Non-disposal |
+|---|---:|---:|---:|---:|
+| Profit Focused | 20% | 392,359.49 | 921 | 83.46% |
+| Balanced | 10% | 391,321.05 | 556 | 90.01% |
+| Green | 5% | 389,319.41 | 278 | 95.01% |
+| Highly Circular | 2% | 387,540.57 | 111 | 98.01% |
+| Zero Disposal | 0% | 385,064.18 | 0 | 100.00% |
+
+A disposal cap is an upper bound, not a target number of disposed items; the profit-focused solution disposes of fewer than the maximum permitted count.
+
+The change from the profit-focused scenario to the balanced scenario reduces disposal by 365 items at a modeled objective sacrifice of R$1,038.44 (approximately 0.26% of the profit-focused value).
+
+The zero-disposal scenario assigns 921 additional items to non-disposal compared with the profit-focused scenario, at a modeled objective sacrifice of
+
+$$
+\frac{392359.49-385064.18}{392359.49}\times100
+\approx1.8593\%.
+$$
+
+These are **different policy scenarios**. The policy sacrifice is not the same metric as the improvement over the feasible economic greedy baseline.
+
+A 100% non-disposal allocation does not certify real recycling, emissions reduction, environmental compliance or zero waste.
+
+## 13. Capacity Sensitivity and Stochastic Robustness
+
+### One-at-a-time capacity expansion
+
+The decision framework investigates how expanding a single recovery pathway's capacity changes the optimized modeled objective under the historical 10% disposal cap.
+
+| Pathway | Gain from 10% expansion | Gain from 20% expansion | LP shadow price |
+|---|---:|---:|---:|
+| Resale | R$2,086.82 | R$3,814.93 | R$15.3927 |
+| Repair | R$567.75 | R$1,052.89 | R$2.9997 |
+| Refurbishment | R$0 | R$0 | R$0 |
+| Recycling | R$0 | R$0 | R$0 |
+
+Eight capacity expansion experiments were independently reproduced.
+
+Resale capacity provides the largest modeled incremental value among the tested one-at-a-time expansions. A zero gain in a tested scenario means expansion did not improve that scenario's objective; it does not mean the pathway has no business value.
+
+An LP shadow price is a local marginal value of relaxing a constraint in the relevant LP formulation. A discrete MILP capacity expansion is a finite reoptimization experiment. Their values need not imply the same gain for a large expansion.
+
+Expansion costs are excluded. These figures are modeled incremental recovery values, not net returns from purchasing facilities or equipment.
+
+### Stochastic return robustness
+
+The maintained audit investigates recovery decisions across changed simulated return samples.
+
+| Verification indicator | Result |
 |---|---:|
-| Resale | 1,500 |
-| Repair | 2,000 |
-| Refurbishment | 1,131 |
-| Recycling | 15 |
-| Disposal | 921 |
-| **Total** | **5,567** |
+| Return scenarios | 30 |
+| Strategy evaluations | 90 |
+| Optimal scenarios | 30/30 |
+| Infeasible scenarios | 0 |
+| Mean MILP modeled net recovery value | R$395,339.68 |
+| Mean improvement over feasible rule-based | 1.8071% |
+| Mean improvement over feasible economic greedy | 0.4966% |
+| Improvement range over feasible economic greedy | 0.4170%–0.5822% |
+| Mean absolute improvement over feasible greedy | R$1,950.79 |
+| Mean local solver runtime | 1.03 seconds |
 
-Compared with the Balanced scenario, the Profit Focused scenario produces a higher modeled objective value but allocates more items to disposal.
+The experiments vary return samples using seeds 0–29 with a fixed 10% disposal cap, economic assumptions and capacity configuration.
 
-### 10.5 Green Scenario
+All tested scenarios solved optimally. The results demonstrate robustness to this specific simulated sampling experiment, not robustness to all commercial return mechanisms, extreme operational conditions or economic uncertainty.
 
-The Green scenario introduces a stricter disposal restriction to improve circular recovery.
+See [Simulation Robustness Report](docs/SIMULATION_ROBUSTNESS.md).
 
-Recorded results:
+## 14. Interactive Business Decision-Support Application
 
-- Modeled objective value: 389,319.41
-- Disposal items: 278
-- Circular recovery rate: 95.01%
+The public Streamlit prototype transforms the mathematical model into a manager-operated recovery workspace.
 
-This scenario illustrates how stricter disposal restrictions can increase the proportion of candidate items assigned to recovery pathways, with a corresponding change in modeled economic performance.
+[Launch the application](https://circular-supply-chain-intelligence.streamlit.app/)
 
-### 10.6 Highly Circular Scenario
+![Business recovery optimization and financial results](docs/images/business-results.png)
 
-The Highly Circular scenario further restricts disposal.
+### Manager-operated recovery workflow
 
-Recorded results:
+```mermaid
+flowchart LR
+    A["Choose sample, historical batch or CSV"] --> B["Validate recovery data"]
+    B --> C["Configure economics and constraints"]
+    C --> D["Run optimization"]
+    D --> E["Compare feasible strategies"]
+    E --> F["Review KPIs and export decisions"]
+```
 
-- Modeled objective value: 387,540.57
-- Disposal items: 111
-- Circular recovery rate: 98.01%
+### Input options
 
-The scenario demonstrates the possibility of achieving very high circular recovery while retaining a substantial portion of the modeled economic objective value.
+- Eight-item quick demonstration.
+- Historical simulated recovery batch.
+- External CSV upload for a new business scenario.
 
-### 10.7 Zero Disposal Scenario
+The required CSV columns are:
 
-The Zero Disposal scenario imposes a complete restriction on disposal.
+| Column | Purpose |
+|---|---|
+| `order_id` | Order identifier |
+| `order_item_id` | Item identifier within the order |
+| `price` | Product price used by the modeled economics |
+| `freight_value` | Freight input used in the cost model |
+| `recovery_condition` | Condition used to determine eligible pathways |
 
-Recorded results:
+The application validates identifiers, numerical inputs and recovery conditions before constructing the model. Use the supplied demonstration or upload template for accepted condition values and formatting.
 
-- Modeled objective value: 385,064.18
-- Disposal items: 0
-- Circular recovery rate: 100%
+### Configurable business parameters
 
-All candidate items are allocated to one of the four non-disposal recovery pathways.
+A user can modify pathway economics, processing capacity and the permitted disposal fraction, then generate a new optimization result on demand.
 
-### 10.8 Economic and Circularity Trade-off
+### Business outputs
 
-The Balanced scenario achieves approximately 90.01% circular recovery, while the Profit Focused scenario achieves approximately 83.46%.
+The workspace supports:
 
-The difference in their modeled objective values is:
+- Item-level recovery recommendations.
+- Modeled gross recovery revenue, processing costs and reverse freight.
+- Net modeled recovery value.
+- Pathway capacity utilization.
+- Disposal and non-disposal allocation.
+- Feasible rule-based, economic greedy and exact optimization comparisons.
+- Downloadable operational and financial reports.
 
-\[
-392359.49 - 391321.05 = 1038.44
-\]
+The historical research views provide additional context for delivery-risk analysis and policy trade-offs. The live optimizer is not dependent on executing the historical classifier or the stochastic inventory model.
 
-Relative to the Profit Focused objective value:
+Here **live** means on-demand computation for the selected batch; it does not imply continuous integration with an ERP, warehouse management system or real-world intervention system.
 
-\[
-\frac{1038.44}{392359.49}\times100
-\approx 0.26\%
-\]
+## 15. Scientific Verification and Engineering Quality
 
-Therefore, the Balanced scenario has a modeled objective value approximately 0.26% lower than the Profit Focused scenario, while achieving a higher circular recovery rate.
+The project includes independent reproduction, analytical validation and automated application testing.
 
-This illustrates an important decision-making insight: a relatively small reduction in modeled economic value can correspond to a meaningful improvement in circular recovery performance.
+| Verification area | Release evidence |
+|---|---|
+| Data engineering | Historical order and order-item reconciliation |
+| Inventory modeling | Analytical stationary-point and curvature checks |
+| Machine learning | Historical benchmarks, chronological evaluation and business-rule comparison |
+| Returns simulation | Reproducible historical seed and 30 stochastic scenarios |
+| Recovery economics | Objective and component reconciliation |
+| Recovery constraints | Unique assignment, eligibility, capacity and disposal-policy checks |
+| Historical policy scenarios | 5/5 independently reproduced |
+| Capacity expansion experiments | 8 |
+| Stochastic strategy evaluations | 90 |
+| Historical LP integrality gap | Zero within numerical tolerance |
+| Maintained historical MILP model | 20,016 variables / 5,572 constraints |
+| Historical local solver runtime | 1.04 seconds |
+| Historical local solver pipeline runtime | 1.13 seconds |
+| Dashboard execution checks in historical audit | 6/6 passed |
+| Release automated test suite | 118/118 passed |
+| Verified release commit | `f474bc0` |
 
-### 10.9 Key Findings
+Earlier independent verification reported 14 automated regression tests. The expanded v1.0.0 release verification reports 118 passing tests; the latter is the current headline test count.
 
-The scenario analysis highlights the following:
+Runtime measurements reflect the local test environment and tested batches. They are not production scalability promises.
 
-- The Profit Focused scenario achieves the highest recorded modeled objective value.
-- The Balanced scenario achieves approximately 90% circular recovery with an objective value close to the Profit Focused scenario.
-- The Green and Highly Circular scenarios demonstrate progressively higher recovery rates under stricter disposal restrictions.
-- The Zero Disposal scenario achieves 100% circular recovery within the modeled allocation framework.
-- The results illustrate the trade-off between modeled economic performance and circular recovery objectives.
+### Independent validation principles
 
-## 11. Streamlit Dashboard and Decision Support
+- Reconcile source identities and analytical population counts.
+- Reproduce the objective value from selected assignments and economic coefficients.
+- Check each selected assignment for eligibility.
+- Confirm that every candidate has exactly one recovery assignment.
+- Confirm pathway and disposal constraints.
+- Compare economic results against feasible baselines.
+- Evaluate sensitivity to capacity and simulated return populations.
+- Separate exploratory historical prediction results from temporal validation.
+- Verify the dashboard and regression behavior.
 
-### 11.1 Dashboard Overview
+The release demonstrates an end-to-end decision-support prototype with testable analytical components and a deployed public demonstration.
 
-An interactive dashboard was developed using Streamlit to consolidate the outputs of the supply chain analytics and circular recovery optimization framework.
-
-The dashboard provides a unified interface for exploring late-delivery prediction results, understanding delivery risk, examining recovery allocations, comparing optimization scenarios, and reviewing decision recommendations.
-
-It connects the analytical components of the project through a common decision-support interface.
-
-### 11.2 Dashboard Modules
-
-The application is organized into five main sections.
-
-**1. Executive Overview**
-
-Provides a high-level summary of the supply chain analysis, including key performance indicators and an overview of the predictive and optimization components.
-
-**2. Late Delivery Intelligence**
-
-Presents the late-delivery prediction analysis, including model-related insights and delivery-risk information. It helps users understand the distribution of delivery risks and the potential value of targeted interventions.
-
-**3. Circular Recovery Optimization**
-
-Displays the allocation of candidate items across resale, repair, refurbishment, recycling, and disposal pathways.
-
-It provides visibility into the modeled recovery strategy and its associated economic outcomes.
-
-**4. Scenario Trade-offs**
-
-Allows users to examine and compare alternative recovery scenarios, including Balanced, Profit Focused, Green, Highly Circular, and Zero Disposal.
-
-The comparison highlights the relationship between modeled economic objective values, disposal allocations, and circular recovery rates.
-
-**5. Decision Recommendations**
-
-Consolidates the analytical findings into decision-oriented insights, helping users understand the implications of alternative delivery-risk and recovery strategies.
-
-### 11.3 Technology Used
-
-The dashboard is developed using Streamlit, with Python-based data processing and analytical outputs supporting the visualizations.
-
-The application reads its supporting dashboard datasets from the project directory and presents the results through an interactive interface.
-
-### 11.4 Decision-Support Value
-
-The dashboard translates technical model outputs into information that can be interpreted by supply chain analysts and decision-makers.
-
-It supports:
-
-- Understanding late-delivery risk patterns.
-- Reviewing model-based intervention insights.
-- Examining recovery allocations across different pathways.
-- Comparing economic and circularity trade-offs.
-- Communicating analytical findings through a centralized interface.
-
-The dashboard acts as the presentation and decision-support layer of the project, connecting predictive analytics with optimization-based recovery planning.
-
-### 11.5 Application Scope
-
-The dashboard presents analytical outputs and modeled scenarios. It should be interpreted as a decision-support prototype rather than a live supply chain execution system.
-
-Actual delivery interventions, product recovery operations, and their real-world outcomes are outside the scope of the demonstrated analytical results.
-
-## 12. Project Architecture and Repository Structure
-
-### 12.1 Project Architecture
-
-The project follows a modular analytical workflow consisting of data preparation, predictive modeling, optimization, and dashboard visualization.
-
-The architecture can be divided into four major components:
-
-1. **Data Layer:** Contains the source and prepared datasets used for supply chain analysis.
-2. **Predictive Analytics Layer:** Performs late-delivery classification, model evaluation, and probability-threshold analysis.
-3. **Optimization Layer:** Evaluates candidate-item allocation across alternative circular recovery pathways and disposal scenarios.
-4. **Presentation Layer:** Uses Streamlit to communicate analytical results through an interactive dashboard.
-
-### 12.2 Repository Structure
-
-The dashboard implementation is located in `data/dashboard/app.py`, with its supporting CSV files stored in the same directory.
-
-The verified dashboard-related structure is:
+## 16. Repository Structure and Technology Stack
 
 ```text
-project-root/
-│
-└── data/
-    └── dashboard/
-        ├── app.py
-        ├── dashboard_kpis.csv
-        ├── dashboard_portfolio.csv
-        ├── dashboard_pumps.csv
-        └── dashboard_strategy.csv
+AI-Driven-Circular-Supply-Chain-Optimization/
+├── data/
+│   ├── raw/                         # source data
+│   ├── processed/                   # processed analytical data
+│   └── dashboard/
+│       ├── app.py                    # Streamlit entry point
+│       └── requirements.txt
+├── notebooks/                       # analytical development
+├── scripts/                         # audit and reproduction scripts
+├── src/                             # reusable analytical/business logic
+├── results/                         # analytical and verification outputs
+├── tests/                           # regression and application tests
+├── docs/
+│   ├── VALIDATION_REPORT.md
+│   ├── REPRODUCTION_GUIDE.md
+│   ├── ML_DEVELOPMENT_REPORT.md
+│   ├── SIMULATION_ROBUSTNESS.md
+│   ├── environment-local.yml
+│   └── images/
+│       ├── dashboard-overview.png
+│       └── business-results.png
+├── .streamlit/                      # application configuration
+├── requirements.txt
+├── requirements-lock.txt
+├── LICENSE
+└── README.md
 ```
 
-The remaining repository structure, including the source notebooks, modeling scripts, optimization implementation, and other datasets, will be added after inspecting the actual repository.
+The repository retains the research notebooks and separate reusable implementation, alongside the business application and verification evidence.
 
-### 12.3 Dashboard Data Integration
+### Technology stack
 
-The Streamlit application reads its supporting CSV files relative to the application directory.
+| Layer | Technologies |
+|---|---|
+| Programming and data processing | Python |
+| Machine learning | scikit-learn, Logistic Regression, Random Forest, XGBoost |
+| Stochastic inventory research | Numerical and analytical optimization |
+| Recovery optimization | PuLP, CBC, Mixed-Integer Linear Programming |
+| Interactive application | Streamlit |
+| Visualization | Plotly |
+| Engineering and testing | Git, Pytest, dependency lock files |
+| Deployment | Public Streamlit application |
 
-This allows the dashboard to access its analytical outputs without relying on hardcoded absolute file paths.
+The pinned PuLP version produced deprecation warnings in the release environment. Compatibility with future versions should be explicitly tested before upgrading.
 
-The dashboard acts as the presentation layer, bringing together the outputs of the predictive analytics and circular recovery components.
+## 17. Installation and Reproduction
 
-### 12.4 Reproducibility
-
-The repository is intended to provide a clear separation between analytical development, generated outputs, and dashboard presentation.
-
-The complete execution instructions, dependency list, and data preparation workflow will be documented after the repository structure and environment configuration have been verified.
-
-## 13. Installation and Execution
-
-### 13.1 Prerequisites
-
-The project uses Python and Streamlit for its analytical dashboard.
-
-Before running the application, ensure that Python and the required project dependencies are installed.
-
-The exact Python version and dependency versions should be taken from the project's environment configuration to ensure reproducibility.
-
-### 13.2 Environment Setup
-
-Create and activate a dedicated Python environment:
+### Clone the repository
 
 ```bash
-conda create -n supplychain python=3.x
-conda activate supplychain
+git clone https://github.com/abhisarthak/AI-Driven-Circular-Supply-Chain-Optimization.git
+
+cd AI-Driven-Circular-Supply-Chain-Optimization
+
+python -m venv .venv
+source .venv/bin/activate
+
+python -m pip install -r requirements.txt
 ```
 
-Install the project dependencies using the dependency file provided in the repository.
+The repository contains dependency configuration and a lock file. For the verified local environment and any platform-specific setup requirements, consult the [Reproduction Guide](docs/REPRODUCTION_GUIDE.md).
 
-For example, if the repository contains a `requirements.txt` file:
-
-```bash
-pip install -r requirements.txt
-```
-
-The Python version and dependency installation instructions should be updated to match the verified project configuration.
-
-### 13.3 Launching the Dashboard
-
-From the project root directory, run:
+### Launch the business application
 
 ```bash
 python -m streamlit run data/dashboard/app.py
 ```
 
-Streamlit will start the application and provide a local URL through which the dashboard can be accessed in a web browser.
+Open the local URL printed in the terminal, or use the [public demonstration](https://circular-supply-chain-intelligence.streamlit.app/).
 
-### 13.4 Dashboard Data Requirements
+### Run the automated tests
 
-The dashboard requires its supporting CSV files to be available in the expected directory.
+```bash
+python -m pytest tests -q
+```
 
-Ensure that the required files are present alongside `app.py` before launching the application.
+The exact release test environment and data/artifact prerequisites are documented in the reproduction instructions. The test count and runtime may differ if the source, dependencies or input fixtures change.
 
-### 13.5 Reproducibility Notes
+### Reproduce analytical results
 
-For a reproducible setup, the repository should include:
+The maintained reproduction guide documents the required data inputs and verification commands for the historical research modules and optimization results.
 
-- A dependency file specifying the required Python packages.
-- The verified Python version.
-- The expected input and dashboard data files.
-- Instructions for preparing the analytical outputs, where applicable.
-- Any required configuration or environment variables.
+Follow its prescribed order for data preparation, inventory analysis, ML evaluation, returns simulation, recovery optimization and verification.
 
-The final installation instructions should be updated after checking the repository's dependency and environment files.
+- [Reproduction Guide](docs/REPRODUCTION_GUIDE.md)
+- [Independent Validation Report](docs/VALIDATION_REPORT.md)
+- [Machine Learning Development Report](docs/ML_DEVELOPMENT_REPORT.md)
+- [Simulation Robustness Report](docs/SIMULATION_ROBUSTNESS.md)
 
-## 14. Results, Key Findings, and Business Implications
+## 18. Limitations and Deployment Considerations
 
-The project combines predictive analytics and optimization to examine two important dimensions of supply chain decision-making: delivery reliability and circular recovery.
+The public application demonstrates live scenario solving and decision delivery, but it is a research prototype rather than a production reverse-logistics or inventory management system.
 
-### 14.1 Late-Delivery Prediction Results
+### Data and predictive limitations
 
-Three machine learning models were evaluated for identifying potentially late deliveries.
+- Historical Olist deliveries are not verified commercial returns.
+- Return selection and recovery conditions are simulated.
+- Delivery-risk performance varies over time.
+- The final logistic regression was outperformed by the delivery-time business rule in the reported retrospective period.
+- Historical threshold exploration used a test dataset and is not a deployment threshold-validation exercise.
+- Neither the classifier nor the business rule has been validated prospectively in a real operational intervention process.
 
-| Model | Accuracy | Precision | Recall | F1-Score | ROC-AUC | PR-AUC |
-|---|---:|---:|---:|---:|---:|---:|
-| Logistic Regression | 63.71% | 12.39% | 57.19% | 20.36% | 0.6496 | 0.1428 |
-| Random Forest | 78.44% | 19.13% | 51.37% | 27.88% | 0.7280 | 0.2203 |
-| XGBoost | 91.85% | 44.29% | 1.98% | 3.79% | 0.7338 | 0.2244 |
+### Economic and optimization limitations
 
-**Key findings:**
+- Recovery value, processing costs, freight assumptions, condition eligibility and capacities require business-specific calibration.
+- The objective optimizes modeled net value under the stated constraints, not dollar savings against an actual commercial operation.
+- The inventory model and recovery optimizer are not fully coupled.
+- Expansion scenarios exclude investment costs.
+- The non-disposal rate does not quantify emissions, material yield, recycling quality or environmental life-cycle impact.
+- Stochastic robustness is limited to the simulated sampling assumptions and tested scenario conditions.
 
-- XGBoost achieved the highest recorded ROC-AUC and PR-AUC, indicating stronger ranking performance among the three evaluated models.
-- Its default-threshold recall was very low, meaning that it identified only a small proportion of actual late deliveries at that operating point.
-- Random Forest achieved a more balanced precision-recall result than XGBoost at the recorded default threshold.
-- Accuracy alone is not sufficient for evaluating this problem because late deliveries represent a minority class.
+### Application and deployment limitations
 
-### 14.2 Threshold-Based Intervention Results
+- The application does not automatically process real returns or execute recovery instructions.
+- Live optimization is on-demand rather than continuous enterprise integration.
+- Commercial-scale performance, security, privacy, data quality and operational approval require further validation.
+- Actual recovery outcomes and intervention effectiveness are needed to evaluate business impact.
 
-To examine how prediction probabilities could support operational prioritization, different classification thresholds were evaluated.
+A production implementation would require verified return data, product-condition labels, calibrated recovery economics, independent prospective validation, system integration and operator approval.
 
-At a threshold of 0.10, the recorded XGBoost results were:
+## 19. Documentation and Release Evidence
 
-| Metric | Result |
-|---|---:|
-| Precision | 18.83% |
-| Recall | 54.12% |
-| F1-Score | 27.94% |
-| Flagged orders | 4,498 |
-| Share of held-out test set flagged | 23.31% |
-
-At this threshold, the model identifies approximately 54% of actual late deliveries while flagging approximately 23% of the held-out test population.
-
-This corresponds to approximately 2.32 times the late-delivery capture rate of random targeting at the same selection proportion, assuming the figures use the same evaluation population.
-
-**Business implication:** Instead of treating every order equally, an operations team could use predicted risk to prioritize a manageable subset of orders for additional monitoring and proactive coordination.
-
-The threshold represents a possible operating choice, not a universally optimal setting. Its suitability depends on intervention capacity and the relative cost of missed delays versus unnecessary alerts.
-
-### 14.3 Delivery Risk Segmentation
-
-The project also examines four delivery-risk categories.
-
-| Risk Category | Actual Late Rate | Average Predicted Risk |
-|---|---:|---:|
-| Low | 4.85% | 4.44% |
-| Medium | 13.20% | 13.93% |
-| High | 26.17% | 27.60% |
-| Critical | 40.60% | 47.50% |
-
-The recorded results show increasing actual late-delivery rates across the risk categories.
-
-**Business implication:** Risk categories can make model outputs easier to interpret and can help operations teams distinguish routine orders from orders that may need closer attention.
-
-The exact category boundaries and evaluation population should be verified against the implementation before these results are treated as final.
-
-### 14.4 Circular Recovery Optimization Results
-
-The reverse-logistics component evaluates five possible recovery pathways:
-
-- Resale
-- Repair
-- Refurbishment
-- Recycling
-- Disposal
-
-The optimization model was evaluated using five scenarios with different recovery and disposal trade-offs.
-
-| Scenario | Modeled Objective Value | Items Disposed | Circular Recovery Rate |
-|---|---:|---:|---:|
-| Balanced | 391,321.05 | 556 | 90.01% |
-| Profit Focused | 392,359.49 | 921 | 83.46% |
-| Green (5% cap) | 389,319.41 | 278 | 95.01% |
-| Highly Circular (2%) | 387,540.57 | 111 | 98.01% |
-| Zero Disposal | 385,064.18 | 0 | 100.00% |
-
-The circular recovery rate is calculated as:
-
-\[
-\text{Circular Recovery Rate}
-=
-\frac{\text{Total Candidate Items}-\text{Disposal Items}}
-{\text{Total Candidate Items}}
-\times 100
-\]
-
-**Key findings:**
-
-- The Profit Focused scenario achieves the highest recorded objective value but also results in the largest number of disposed items.
-- The Balanced scenario achieves approximately 90% circular recovery.
-- The Green and Highly Circular scenarios reduce the number of items assigned to disposal while maintaining a high modeled objective value.
-- The Zero Disposal scenario assigns all candidate items to non-disposal pathways, achieving a 100% allocation-based circular recovery rate.
-
-These results demonstrate how changing scenario constraints or priorities can alter the allocation of candidate items across recovery pathways.
-
-### 14.5 Overall Business Implications
-
-The combined analytical framework provides four important decision-support capabilities:
-
-1. **Proactive delivery monitoring:** Use predicted delivery risk to identify orders that may require attention.
-2. **Workload prioritization:** Adjust classification thresholds according to the available operational capacity for reviewing flagged orders.
-3. **Recovery pathway allocation:** Evaluate how candidate items can be distributed across resale, repair, refurbishment, recycling, and disposal.
-4. **Scenario-based decision-making:** Compare economic objective values and allocation-based circular recovery rates before selecting a recovery strategy.
-
-### 14.6 Overall Project Takeaway
-
-The central contribution of this project is the integration of predictive analytics with optimization-based decision support.
-
-The forward-logistics component estimates delivery risk, while the reverse-logistics component evaluates alternative recovery allocations. The Streamlit dashboard brings these analytical outputs together to support a more structured view of supply chain decisions.
-
-The results are based on historical data and modeled assumptions. They should therefore be interpreted as analytical decision-support findings rather than measured improvements in operational performance or environmental impact.
-
-## 15. Limitations, Assumptions, and Future Improvements
-
-Although the project integrates predictive analytics and circular recovery optimization, several limitations should be considered when interpreting its results.
-
-### 15.1 Machine Learning Limitations
-
-**1. Class Imbalance**
-
-Late deliveries represent approximately 8.11% of the prepared order-level dataset. This creates a class imbalance problem in which a model may achieve high accuracy while failing to identify a substantial proportion of late deliveries.
-
-Consequently, the project considers precision, recall, F1-score, ROC-AUC, and PR-AUC rather than relying on accuracy alone.
-
-**2. Threshold Sensitivity**
-
-The classification threshold directly affects the number of orders flagged for intervention.
-
-A lower threshold can identify more potentially late deliveries but may also increase false-positive alerts and operational workload.
-
-The threshold of 0.10 represents one evaluated operating point. Its suitability depends on the organization's intervention capacity and business priorities.
-
-**3. Historical Data Dependence**
-
-The predictive models are based on historical e-commerce data. Changes in logistics networks, customer behavior, delivery partners, and operational conditions may affect future model performance.
-
-Periodic evaluation and model recalibration would therefore be necessary before practical deployment.
-
-**4. Predictive Performance Does Not Guarantee Operational Improvement**
-
-Identifying a potentially late order does not automatically prevent a delay.
-
-Actual improvement would depend on whether suitable interventions are available, whether operations teams act on the alerts, and whether those interventions are effective.
-
-### 15.2 Optimization Limitations and Modeling Assumptions
-
-**1. Assumption-Based Economic Parameters**
-
-The reverse-logistics model uses assumed economic parameters, including:
-
-- Reverse logistics cost modeled as 80% of freight value.
-- Recycling recovery value modeled as 15% of product price.
-- Disposal cost modeled as 5% of product price.
-- Resale and refurbishment recovery values modeled using specified product-price percentages.
-
-These values are modeling assumptions rather than verified transaction-level recovery costs or revenues.
-
-**2. Candidate-Item Population**
-
-The optimization component evaluates 5,567 candidate items.
-
-The results should be interpreted within the scope of this modeled population. They should not automatically be generalized to every returned product or to an entire real-world supply chain.
-
-**3. Simplified Recovery Pathways**
-
-The model considers five recovery options: resale, repair, refurbishment, recycling, and disposal.
-
-In practice, recovery decisions may also depend on product condition, inspection results, spare-parts availability, repair capacity, market demand, transportation distance, and processing time.
-
-**4. Environmental Impact Is Not Directly Measured**
-
-The circular recovery rate is based on the proportion of candidate items assigned to non-disposal pathways.
-
-It does not directly measure carbon emissions avoided, energy savings, material recovery, landfill impact, or other environmental outcomes.
-
-A 100% modeled circular recovery rate should therefore not be interpreted as zero environmental impact.
-
-### 15.3 Dashboard Limitations
-
-The Streamlit dashboard is an analytical decision-support prototype.
-
-It presents model outputs, recovery allocations, and scenario comparisons. It does not currently establish a live connection to logistics systems, automatically execute interventions, or control real-world recovery operations.
-
-Its usefulness therefore depends on the quality, availability, and correctness of the underlying analytical outputs.
-
-### 15.4 Future Improvements
-
-The following improvements could make the framework more realistic and operationally useful.
-
-| Area | Potential Improvement |
+| Resource | Purpose |
 |---|---|
-| Predictive modeling | Evaluate additional models and improve minority-class detection |
-| Model evaluation | Use time-based validation and monitor performance drift |
-| Threshold selection | Incorporate intervention costs and operational capacity |
-| Explainability | Use SHAP to understand important delivery-risk drivers |
-| Delivery intelligence | Incorporate real-time shipment tracking and logistics updates |
-| Recovery optimization | Calibrate economic assumptions using actual recovery data |
-| Optimization constraints | Incorporate repair capacity, processing time, and inventory limitations |
-| Environmental analysis | Include carbon emissions and material-recovery measurements |
-| Dashboard | Integrate live data feeds and decision feedback |
-| Model monitoring | Track prediction quality and periodically retrain models |
+| [Independent Validation Report](docs/VALIDATION_REPORT.md) | Audited data, analytical and optimization results |
+| [Reproduction Guide](docs/REPRODUCTION_GUIDE.md) | Reproduce the research and verification workflow |
+| [ML Development Report](docs/ML_DEVELOPMENT_REPORT.md) | Chronological modeling and benchmark development |
+| [Simulation Robustness Report](docs/SIMULATION_ROBUSTNESS.md) | Evaluation across simulated return scenarios |
+| [Source modules](src/) | Analytical implementation and business logic |
+| [Notebooks](notebooks/) | Research development and analytical experiments |
+| [Scripts](scripts/) | Reproduction and independent verification |
+| [Results](results/) | Research and analytical evidence |
+| [Automated tests](tests/) | Regression and application verification |
+| [Release v1.0.0](https://github.com/abhisarthak/AI-Driven-Circular-Supply-Chain-Optimization/releases/tag/v1.0.0) | Stable public release |
+| [Portfolio case study](https://abhishek-portfolio-sepia.vercel.app/projects/circular-supply-chain) | Business- and recruiter-facing demonstration |
 
-### 15.5 Research and Practical Extensions
+Historical development is retained for traceability. The maintained v1.0.0 decision engine, release verification and corrected feasible benchmarks take precedence over superseded historical outputs.
 
-A natural extension is to develop a more integrated supply chain decision system in which delivery-risk information and reverse-logistics decisions are connected to operational planning.
+### Dataset attribution
 
-For example, future versions could combine:
+Brazilian E-Commerce Public Dataset by Olist.
 
-- Delivery-risk forecasting.
-- Real-time logistics monitoring.
-- Product-condition assessment.
-- Recovery-pathway optimization.
-- Economic and environmental scenario analysis.
-- Feedback from actual operational decisions.
+Source: [Kaggle — Olist Brazilian E-Commerce](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce).
 
-This would move the project from retrospective analysis and scenario evaluation toward a more comprehensive decision-intelligence framework.
+The historical source data is attributed to Olist. The modeled return batches, recovery coefficients and scenario results are analytical constructs of this project.
 
-### 15.6 Final Perspective
+## Author
 
-The project demonstrates how machine learning and mathematical optimization can address different but complementary supply chain challenges.
+**Abhishek Kumar**
 
-Its predictive component estimates the likelihood of late deliveries, while its optimization component evaluates alternative recovery allocations under modeled economic assumptions.
+M.Tech — Operations Research and Data Analytics
 
-The most important future step is to validate these analytical results using operational data, realistic cost parameters, and measured business and environmental outcomes.
+Indian Institute of Technology Kharagpur
 
-## 16. Conclusion and Project Contributions
+Operations Research · Optimization · Supply Chain Analytics · Machine Learning · Applied AI
 
-### 16.1 Conclusion
+[Professional Portfolio](https://abhishek-portfolio-sepia.vercel.app) · [GitHub](https://github.com/abhisarthak) · [LinkedIn](https://www.linkedin.com/in/abhisarthak25/)
 
-The **AI-Driven Circular Supply Chain Decision Intelligence** project explores how machine learning and mathematical optimization can support more informed supply chain decisions.
+Developed through an AI-assisted engineering workflow involving analytical design, implementation, debugging, evaluation and documentation.
 
-The project addresses two complementary challenges:
+---
 
-- **Forward logistics:** Predicting potentially late deliveries using machine learning classification models and translating prediction probabilities into risk-based intervention priorities.
-- **Reverse logistics:** Evaluating alternative recovery pathways for candidate items through optimization-based allocation and scenario analysis.
-
-For forward logistics, Logistic Regression, Random Forest, and XGBoost were evaluated. The analysis highlights the importance of probability-threshold selection when dealing with imbalanced classification problems.
-
-For reverse logistics, five recovery pathways—resale, repair, refurbishment, recycling, and disposal—were considered. Multiple scenarios were evaluated to understand the trade-offs between the modeled economic objective and allocation-based circular recovery.
-
-A Streamlit dashboard brings together the analytical outputs and presents them through an interactive decision-support interface.
-
-### 16.2 Key Project Contributions
-
-The main contributions of the project are:
-
-1. **Predictive delivery intelligence:** Developed a machine learning approach to identify orders with an increased likelihood of late delivery.
-2. **Threshold-based prioritization:** Examined how probability thresholds influence the number of flagged orders and the detection of late deliveries.
-3. **Risk-based decision support:** Organized delivery-risk predictions into categories to make model outputs easier to interpret.
-4. **Circular recovery optimization:** Modeled the allocation of candidate items across five alternative recovery pathways.
-5. **Scenario-based analysis:** Compared different recovery strategies to examine trade-offs between modeled economic value and circular recovery.
-6. **Interactive visualization:** Integrated the analytical outputs into a Streamlit dashboard for accessible decision support.
-
-### 16.3 Final Takeaway
-
-The project demonstrates the complementary roles of predictive analytics and prescriptive optimization in supply chain management.
-
-Machine learning helps estimate what might happen, while optimization helps evaluate what decisions could be made under specified constraints and assumptions.
-
-By bringing these capabilities together, the project provides a foundation for a more integrated, data-driven approach to supply chain decision-making and circular resource recovery.
-
-The results should be interpreted within the limitations of the historical dataset and modeled economic assumptions. Further validation using operational data and measured recovery outcomes would be necessary before real-world deployment.
-
-## 17. Technology Stack
-
-The project combines programming, machine learning, mathematical optimization, and interactive data visualization.
-
-### 17.1 Core Technologies
-
-| Technology / Component | Purpose |
-|---|---|
-| Python | Primary programming language for analytical development |
-| Streamlit | Development of the interactive decision-support dashboard |
-| Logistic Regression | Baseline classification model for late-delivery prediction |
-| Random Forest | Ensemble learning model for delivery-risk classification |
-| XGBoost | Gradient-boosting model for delivery-risk classification |
-| Mathematical Optimization | Evaluation of candidate-item allocations across recovery pathways |
-| CSV | Storage and exchange of dashboard input data |
-
-### 17.2 Analytical Components
-
-**Machine Learning**
-
-The predictive analytics component evaluates classification models to estimate the likelihood of late deliveries. Model performance is examined using classification metrics and probability-threshold analysis.
-
-**Optimization**
-
-The reverse-logistics component evaluates alternative allocations across resale, repair, refurbishment, recycling, and disposal under modeled economic assumptions.
-
-**Data Visualization**
-
-The Streamlit dashboard presents predictive outputs, recovery allocations, and scenario comparisons through five analytical sections.
-
-### 17.3 Implementation Details to Verify
-
-The following implementation details should be confirmed from the source code before publishing the final technology list:
-
-- Data manipulation and preprocessing libraries.
-- Machine learning implementation libraries.
-- Optimization modeling package and solver.
-- Visualization and plotting libraries.
-- Python version and package dependencies.
-
-The final dependency list should match the project's actual environment configuration rather than assumed requirements.
-
-## 18. Results Visualization and Dashboard Screenshots
-
-This section presents the key analytical outputs and dashboard views generated by the project.
-
-The visualizations are intended to make the predictive results, recovery allocations, and scenario trade-offs easier to understand.
-
-### 18.1 Late-Delivery Prediction Analysis
-
-The predictive analytics component can be presented through the following visualizations:
-
-- **Class Distribution:** Distribution of late and non-late deliveries in the prepared dataset.
-- **Model Performance Comparison:** Comparison of Logistic Regression, Random Forest, and XGBoost using classification metrics.
-- **Precision-Recall Analysis:** Examination of the trade-off between identifying late deliveries and limiting false-positive alerts.
-- **Threshold Analysis:** Comparison of model performance and flagged-order volume across different probability thresholds.
-- **Delivery Risk Segmentation:** Comparison of actual late-delivery rates and average predicted risk across risk categories.
-
-### 18.2 Circular Recovery Optimization
-
-The optimization component can be presented through:
-
-- **Recovery Allocation:** Distribution of candidate items across resale, repair, refurbishment, recycling, and disposal.
-- **Scenario Comparison:** Comparison of modeled objective values across the five optimization scenarios.
-- **Circular Recovery Comparison:** Comparison of allocation-based circular recovery rates.
-- **Disposal Analysis:** Examination of how different scenario priorities influence the number of items assigned to disposal.
-
-### 18.3 Interactive Streamlit Dashboard
-
-The dashboard brings together the project's analytical outputs through five sections:
-
-1. Executive Overview
-2. Late Delivery Intelligence
-3. Circular Recovery Optimization
-4. Scenario Trade-offs
-5. Decision Recommendations
-
-Screenshots of these sections should be added below to demonstrate the dashboard's interface and analytical capabilities.
-
-### 18.4 Dashboard Screenshots
-
-*Screenshots will be added after capturing the actual application.*
-
-### 18.5 Visualization Interpretation
-
-The visualizations should be interpreted in conjunction with the underlying model metrics and optimization assumptions.
-
-Predictive visualizations describe model performance on the evaluated data, while optimization visualizations describe allocations under the specified scenario assumptions.
-
-They should not be interpreted as evidence of measured operational improvements or environmental impact.
-
-## 19. References and Acknowledgements
-
-### 19.1 Dataset Reference
-
-**Brazilian E-Commerce Public Dataset by Olist**
-
-The project uses the Brazilian E-Commerce Public Dataset by Olist, which provides e-commerce order, customer, seller, product, payment, review, and delivery-related information.
-
-- Dataset: Brazilian E-Commerce Public Dataset by Olist
-- Platform: Kaggle
-- Link: https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce
-
-The dataset is used for the forward-logistics analysis and provides the historical information required for delivery-related predictive modeling.
-
-### 19.2 Tools and Technologies
-
-The project uses Python-based analytical development and Streamlit for dashboard visualization. The final repository should document the exact software packages and optimization tools used in the implementation.
-
-### 19.3 Acknowledgements
-
-I acknowledge Olist for making the Brazilian e-commerce dataset publicly available for research and analytical exploration.
-
-I also acknowledge the open-source Python ecosystem and the developers of the tools and libraries used in the project.
-
-### 19.4 Research References
-
-Research papers and external references relevant to supply chain analytics, delivery-risk prediction, reverse logistics, and circular economy modeling will be listed here after verifying the sources used during project development.
-
+**From historical supply chain data to feasible, transparent and economically informed circular recovery decisions.**
